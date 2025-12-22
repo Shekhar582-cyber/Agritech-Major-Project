@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tractor Owner Dashboard - AgriTech</title>
+    <link rel="icon" type="image/png" href="images/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="theme.css">
+    <style>
+        :root {
+            --primary-color: #ff6b35;
+            --primary-dark: #e55a2b;
+            --secondary-color: #4caf50;
+            --accent-color: #2196f3;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --error-color: #f44336;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --border-color: #e0e0e0;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --shadow-hover: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }        
+.logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-secondary);
+            border-radius: 25px;
+            font-size: 0.9rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .dashboard-header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .dashboard-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }        .s
+tats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .section {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: var(--text-primary);
+        }
+
+        .booking-requests {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .booking-request {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 2rem;
+            border-left: 4px solid var(--primary-color);
+            transition: all 0.3s ease;
+        }
+
+        .booking-request:hover {
+            transform: translateX(5px);
+            box-shadow: var(--shadow);
+        }
+
+        .booking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .booking-info h3 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .booking-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-confirmed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-completed {
+            background: #cce5ff;
+            color: #004085;
+        } 
+       .booking-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        .detail-item i {
+            color: var(--primary-color);
+        }
+
+        .booking-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-accept {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-reject {
+            background: var(--error-color);
+            color: white;
+        }
+
+        .btn-contact {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: var(--border-color);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .dashboard-header h1 {
+                font-size: 2rem;
+            }
+            
+            .navbar-content {
+                padding: 0 1rem;
+            }
+            
+            .booking-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="brand">
+                <a href="#" class="logo">
+                    <i class="fas fa-truck"></i>
+                    Tractor Owner Dashboard
+                </a>
+            </div>
+            <div class="nav-buttons">
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="user-name">Tractor Owner</span>
+                </div>
+                <button class="theme-toggle btn btn-secondary" aria-label="Toggle dark/light mode">
+                    <i class="fas fa-sun sun-icon"></i>
+                    <i class="fas fa-moon moon-icon"></i>
+                </button>
+                <button class="btn btn-secondary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </div>
+        </div>
+    </nav>    <div cl
+ass="container">
+        <div class="dashboard-header">
+            <h1><i class="fas fa-truck"></i> Tractor Owner Dashboard</h1>
+            <p>Manage your tractor fleet, handle booking requests, and track your earnings from equipment rentals</p>
+        </div>
+
+        <!-- Statistics Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-calendar-check stat-icon" style="color: var(--success-color);"></i>
+                <div class="stat-number" id="total-bookings">0</div>
+                <div class="stat-label">Total Bookings</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-clock stat-icon" style="color: var(--warning-color);"></i>
+                <div class="stat-number" id="pending-requests">0</div>
+                <div class="stat-label">Pending Requests</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-tractor stat-icon" style="color: var(--primary-color);"></i>
+                <div class="stat-number" id="active-tractors">5</div>
+                <div class="stat-label">Active Tractors</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-rupee-sign stat-icon" style="color: var(--accent-color);"></i>
+                <div class="stat-number" id="monthly-earnings">₹45,000</div>
+                <div class="stat-label">Monthly Earnings</div>
+            </div>
+        </div>
+
+        <!-- Booking Requests Section -->
+        <div class="section">
+            <h2 class="section-title">📋 Booking Requests</h2>
+            <div class="booking-requests" id="booking-requests">
+                <!-- Booking requests will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- My Fleet Section -->
+        <div class="section">
+            <h2 class="section-title">🚜 My Tractor Fleet</h2>
+            <div id="tractor-fleet">
+                <!-- Fleet information will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script src="theme.js"></script>
+    <script src="role-utils.js"></script>
+    <script>
+        // Load booking requests from localStorage (in real app, this would come from backend)
+        let bookingRequests = JSON.parse(localStorage.getItem('tractorBookingRequests') || '[]');
+        
+        // No demo data - dashboard will show only real farmer booking requests
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserInfo();
+            updateStatistics();
+            renderBookingRequests();
+            renderTractorFleet();
+        });
+
+        // Load user information
+        function loadUserInfo() {
+            const userEmail = localStorage.getItem('userEmail');
+            if (userEmail) {
+                const userName = userEmail.split('@')[0];
+                document.getElementById('user-name').textContent = userName.charAt(0).toUpperCase() + userName.slice(1);
+            }
+        }
+
+        // Update statistics based on real data
+        function updateStatistics() {
+            const totalBookings = bookingRequests.length;
+            const pendingRequests = bookingRequests.filter(b => b.status === 'pending').length;
+            
+            document.getElementById('total-bookings').textContent = totalBookings;
+            document.getElementById('pending-requests').textContent = pendingRequests;
+        }       
+ // Render booking requests
+        function renderBookingRequests() {
+            const container = document.getElementById('booking-requests');
+            
+            if (bookingRequests.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h3>No booking requests</h3>
+                        <p>New booking requests from farmers will appear here</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = bookingRequests.map(request => `
+                <div class="booking-request">
+                    <div class="booking-header">
+                        <div class="booking-info">
+                            <h3>Booking Request #${request.id}</h3>
+                            <p><strong>Farmer:</strong> ${request.farmerName}</p>
+                            <p><small>Requested ${request.requestTime}</small></p>
+                        </div>
+                        <div class="booking-status status-${request.status}">
+                            ${request.status.toUpperCase()}
+                        </div>
+                    </div>
+                    
+                    <div class="booking-details">
+                        <div class="detail-item">
+                            <i class="fas fa-phone"></i>
+                            <span>${request.contact}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>${request.location}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>${request.date}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-clock"></i>
+                            <span>${request.duration} hours</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-tractor"></i>
+                            <span>${request.equipmentType}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-rupee-sign"></i>
+                            <span>₹${request.cost.toLocaleString()}</span>
+                        </div>
+                    </div>
+                    
+                    ${request.status === 'pending' ? `
+                        <div class="booking-actions">
+                            <button class="action-btn btn-accept" onclick="acceptBooking('${request.id}')">
+                                <i class="fas fa-check"></i> Accept
+                            </button>
+                            <button class="action-btn btn-reject" onclick="rejectBooking('${request.id}')">
+                                <i class="fas fa-times"></i> Reject
+                            </button>
+                            <button class="action-btn btn-contact" onclick="contactFarmer('${request.contact}')">
+                                <i class="fas fa-phone"></i> Contact Farmer
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Render tractor fleet
+        function renderTractorFleet() {
+            const container = document.getElementById('tractor-fleet');
+            
+            const tractors = [
+                { id: 'TR001', model: 'Mahindra 575 DI', status: 'Available', location: 'Depot A' },
+                { id: 'TR002', model: 'John Deere 5050D', status: 'Booked', location: 'Village Rampur' },
+                { id: 'TR003', model: 'Swaraj 855 FE', status: 'Available', location: 'Depot A' },
+                { id: 'TR004', model: 'Sonalika DI 60', status: 'Maintenance', location: 'Service Center' },
+                { id: 'TR005', model: 'New Holland 3630', status: 'Available', location: 'Depot B' }
+            ];
+
+            container.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+                    ${tractors.map(tractor => `
+                        <div style="background: var(--bg-secondary); padding: 1.5rem; border-radius: 12px; border-left: 4px solid ${
+                            tractor.status === 'Available' ? 'var(--success-color)' : 
+                            tractor.status === 'Booked' ? 'var(--warning-color)' : 'var(--error-color)'
+                        };">
+                            <h4>${tractor.model}</h4>
+                            <p><strong>ID:</strong> ${tractor.id}</p>
+                            <p><strong>Status:</strong> <span style="color: ${
+                                tractor.status === 'Available' ? 'var(--success-color)' : 
+                                tractor.status === 'Booked' ? 'var(--warning-color)' : 'var(--error-color)'
+                            };">${tractor.status}</span></p>
+                            <p><strong>Location:</strong> ${tractor.location}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        } 
+       // Accept booking
+        function acceptBooking(bookingId) {
+            const booking = bookingRequests.find(b => b.id === bookingId);
+            if (booking) {
+                booking.status = 'confirmed';
+                
+                // Update localStorage
+                localStorage.setItem('tractorBookingRequests', JSON.stringify(bookingRequests));
+                
+                renderBookingRequests();
+                updateStatistics();
+                
+                alert(`Booking ${bookingId} accepted! The farmer will be notified and you can contact them at ${booking.contact}.`);
+            }
+        }
+
+        // Reject booking
+        function rejectBooking(bookingId) {
+            if (confirm('Are you sure you want to reject this booking?')) {
+                const booking = bookingRequests.find(b => b.id === bookingId);
+                if (booking) {
+                    booking.status = 'rejected';
+                    
+                    // Update localStorage
+                    localStorage.setItem('tractorBookingRequests', JSON.stringify(bookingRequests));
+                    
+                    renderBookingRequests();
+                    updateStatistics();
+                    
+                    alert(`Booking ${bookingId} rejected. The farmer will be notified.`);
+                }
+            }
+        }
+
+        // Contact farmer
+        function contactFarmer(phoneNumber) {
+            if (confirm(`Call farmer at ${phoneNumber}?`)) {
+                window.open(`tel:${phoneNumber}`);
+            }
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.clear();
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Simulate receiving new booking requests
+        function simulateNewBooking() {
+            const newBooking = {
+                id: 'TRB' + Date.now().toString().slice(-6),
+                farmerName: 'New Farmer',
+                contact: '+91-9876543212',
+                location: 'Village Test, State',
+                farmArea: 8,
+                equipmentType: 'Tractor',
+                date: '2024-01-20',
+                duration: 4,
+                workType: 'Land Cultivation',
+                cost: 1400,
+                status: 'pending',
+                requestTime: 'Just now'
+            };
+            
+            bookingRequests.unshift(newBooking);
+            renderBookingRequests();
+            
+            // Update stats
+            document.getElementById('pending-requests').textContent = 
+                bookingRequests.filter(b => b.status === 'pending').length;
+            document.getElementById('total-bookings').textContent = bookingRequests.length;
+        }
+
+        // For demo purposes - simulate new bookings every 30 seconds
+        // setInterval(simulateNewBooking, 30000);
+    </script>
+</body>
+</html>

@@ -8,12 +8,27 @@ import joblib
 import numpy as np
 import requests
 import json
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+# from flask_talisman import Talisman  # Disabled - causes CSP issues
 
 # Load environment variables
 load_dotenv()
 
 app = Flask(__name__, static_folder='.', static_url_path='')
-CORS(app, resources={r"/*": {"origins": "http://127.0.0.1:5500"}})
+CORS(app, resources={r"/*": {"origins": ["http://127.0.0.1:5500", "http://localhost:5500", "http://127.0.0.1:5001", "http://localhost:5001"]}})
+
+# Security: Talisman disabled for development
+# if os.environ.get('FLASK_ENV') != 'development':
+#     Talisman(app, force_https=True, strict_transport_security=True)
+
+# Rate limiting
+limiter = Limiter(
+    app=app,
+    key_func=get_remote_address,
+    default_limits=["200 per day", "50 per hour"],
+    storage_uri="memory://"
+)
 
 # Input validation and sanitization functions
 def sanitize_input(text):
@@ -97,6 +112,12 @@ def index():
 def ollama_predictions():
     """Serve the Ollama predictions page"""
     return send_from_directory('.', 'ollama-predictions.html')
+
+
+@app.route('/intercropping.html')
+def intercropping_guide():
+    """Serve the intercropping guide page"""
+    return send_from_directory('.', 'intercropping.html')
 
 
 @app.route('/<path:filename>')
@@ -505,6 +526,98 @@ Do not add assumptions that are not supported by the data provided.
 
     except Exception as e:
         print(f"Unexpected Error: {e}")
+        traceback.print_exc()
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+
+@app.errorhandler(Exception)
+def handle_error(e):
+    """Global error handler - don't leak sensitive info in production"""
+    is_dev = os.environ.get('FLASK_ENV') == 'development'
+    status_code = getattr(e, 'code', 500)
+    return jsonify({
+        "status": "error",
+        "message": str(e) if is_dev else "An error occurred",
+        **({
+            "type": type(e).__name__,
+            "traceback": traceback.format_exc()
+        } if is_dev else {})
+    }), status_code
+
+
+@app.route('/disease-prediction.html')
+def disease_prediction():
+    """Serve the disease prediction page"""
+    return send_from_directory('.', 'disease-prediction.html')
+
+
+@app.route('/api/analyze-disease', methods=['POST'])
+def analyze_disease():
+    """Analyze plant disease using Llama 3.2 Vision"""
+    try:
+        data = request.get_json()
+        
+        if not data or 'image' not in data:
+            return jsonify({"status": "error", "message": "No image provided"}), 400
+        
+        image_data = data['image']
+        
+        # Remove data URL prefix if present
+        if ',' in image_data:
+            image_data = image_data.split(',')[1]
+        
+        # Create prompt for disease analysis
+        prompt = """Analyze this plant image as an agricultural expert. Provide:
+
+1. Disease/Condition: What's affecting this plant?
+2. Severity: Mild/Moderate/Severe
+3. Symptoms: What you see in the image
+4. Treatment: 2-3 practical solutions
+5. Prevention: Key preventive measures
+
+Keep it concise and farmer-friendly."""
+
+        # Call Ollama API with vision model
+        ollama_payload = {
+            "model": "llama3.2-vision:latest",
+            "prompt": prompt,
+            "images": [image_data],
+            "stream": False,
+            "options": {
+                "temperature": 0.3,  # Lower temperature for more accurate analysis
+                "top_p": 0.9,
+                "num_predict": 600,  # Reduced for faster response
+                "num_ctx": 2048,     # Context window
+            }
+        }
+        
+        print("Calling Ollama Vision API for disease analysis...")
+        print(f"Image data length: {len(image_data)} bytes")
+        
+        response = requests.post(
+            f"{OLLAMA_BASE_URL}/api/generate",
+            json=ollama_payload,
+            timeout=300  # 5 minutes timeout for vision analysis
+        )
+        
+        if response.status_code == 200:
+            ollama_response = response.json()
+            analysis = ollama_response.get('response', 'Unable to analyze the image.')
+            
+            return jsonify({
+                "status": "success",
+                "analysis": analysis,
+                "model": "llama3.2-vision:latest"
+            }), 200
+        else:
+            print(f"Ollama API error: {response.status_code} - {response.text}")
+            return jsonify({"status": "error", "message": "AI analysis service unavailable"}), 500
+        
+    except requests.exceptions.Timeout:
+        print("Ollama request timeout")
+        return jsonify({"status": "error", "message": "Analysis timeout - please try again with a smaller image"}), 500
+    except Exception as e:
+        print(f"Disease analysis error: {e}")
         traceback.print_exc()
         return jsonify({"status": "error", "message": str(e)}), 500
 

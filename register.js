@@ -1,3 +1,40 @@
+// Add event listeners when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+  // Register form handler
+  const registerForm = document.querySelector('form');
+  if (registerForm) {
+    registerForm.addEventListener('submit', handleRegister);
+  }
+  
+  // Password toggle handler
+  const passwordToggle = document.querySelector('.password-toggle');
+  if (passwordToggle) {
+    passwordToggle.addEventListener('click', togglePassword);
+  }
+  
+  // Password strength checker
+  const passwordInput = document.getElementById('password');
+  if (passwordInput) {
+    passwordInput.addEventListener('input', checkPasswordStrength);
+  }
+  
+  // Role icon updater
+  const roleSelect = document.getElementById('role');
+  if (roleSelect) {
+    roleSelect.addEventListener('change', updateRoleIcon);
+  }
+  
+  // Progress tracking
+  const inputs = document.querySelectorAll('input, select');
+  inputs.forEach(input => {
+    input.addEventListener('input', updateProgress);
+    input.addEventListener('change', updateProgress);
+  });
+  
+  // Initial progress update
+  updateProgress();
+});
+
 // Password toggle functionality
 function togglePassword() {
   const passwordInput = document.getElementById("password");
@@ -32,6 +69,9 @@ function updateRoleIcon() {
       break;
     case "grocery":
       roleIcon.className = "fas fa-store role-grocery";
+      break;
+    case "tractor-owner":
+      roleIcon.className = "fas fa-truck role-tractor-owner";
       break;
     default:
       roleIcon.className = "fas fa-user-tag";
@@ -108,8 +148,11 @@ function updateProgress() {
   }
 }
 
+// API Base URL
+const API_URL = 'http://localhost:5001/api/auth';
+
 // Enhanced register handler
-function handleRegister(event) {
+async function handleRegister(event) {
   event.preventDefault();
 
   const registerBtn = document.getElementById("register-btn");
@@ -126,32 +169,45 @@ function handleRegister(event) {
 
   const formData = {
     role: document.getElementById("role").value,
-    fullname: document.getElementById("fullname").value.trim(),
+    username: document.getElementById("fullname").value.trim(),
     email: document.getElementById("email").value.trim(),
     password: document.getElementById("password").value
   };
-  setTimeout(() => {
-    const result = window.authManager.register(formData);
-    
-    if (result.success) {
+
+  try {
+    const response = await fetch(`${API_URL}/register`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(formData)
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
       inputs.forEach((input) => {
         input.classList.add("success");
       });
       
       registerText.textContent = "Account Created!";
-      showAuthMessage(result.message, 'success');
+      showAuthMessage(data.message || 'Registration successful!', 'success');
+      
+      // Store the role for potential future use
+      localStorage.setItem('registeredRole', formData.role);
+      
       setTimeout(() => {
-        window.location.href = "main.html";
+        window.location.href = "login.html";
       }, 1500);
     } else {
       // Show error message
-      showAuthMessage(result.message, 'error');
+      showAuthMessage(data.message || 'Registration failed', 'error');
       
       // Mark relevant fields as error
-      if (result.message.includes('email')) {
+      if (data.message.includes('email')) {
         document.getElementById("email").classList.add("error");
       }
-      if (result.message.includes('password') || result.message.includes('Password')) {
+      if (data.message.includes('password') || data.message.includes('Password')) {
         document.getElementById("password").classList.add("error");
       }
       
@@ -159,7 +215,14 @@ function handleRegister(event) {
       registerText.textContent = "Create Account";
       registerBtn.disabled = false;
     }
-  }, 2000);
+  } catch (error) {
+    console.error('Registration error:', error);
+    showAuthMessage('Connection error. Please check if the server is running.', 'error');
+    
+    registerBtn.classList.remove("loading");
+    registerText.textContent = "Create Account";
+    registerBtn.disabled = false;
+  }
 }
 
 // Add input event listeners for progress tracking
@@ -196,3 +259,71 @@ document.addEventListener("keydown", function (e) {
 });
 
 document.addEventListener("DOMContentLoaded", updateProgress);
+
+// Utility function to show authentication messages
+function showAuthMessage(message, type = 'info') {
+	// Remove existing messages
+	const existingMessage = document.querySelector('.auth-message');
+	if (existingMessage) {
+		existingMessage.remove();
+	}
+
+	// Create message element
+	const messageDiv = document.createElement('div');
+	messageDiv.className = `auth-message auth-message-${type}`;
+	messageDiv.textContent = message;
+
+	// Style the message
+	messageDiv.style.cssText = `
+		position: fixed;
+		top: 20px;
+		right: 20px;
+		padding: 15px 20px;
+		border-radius: 5px;
+		color: white;
+		font-weight: 500;
+		z-index: 10000;
+		max-width: 300px;
+		box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+		animation: slideIn 0.3s ease-out;
+	`;
+
+	// Set background color based on type
+	switch (type) {
+		case 'success':
+			messageDiv.style.background = '#4caf50';
+			break;
+		case 'error':
+			messageDiv.style.background = '#f44336';
+			break;
+		case 'warning':
+			messageDiv.style.background = '#ff9800';
+			break;
+		default:
+			messageDiv.style.background = '#2196f3';
+	}
+
+	// Add animation keyframes if not already added
+	if (!document.querySelector('#auth-message-styles')) {
+		const style = document.createElement('style');
+		style.id = 'auth-message-styles';
+		style.textContent = `
+			@keyframes slideIn {
+				from { transform: translateX(100%); opacity: 0; }
+				to { transform: translateX(0); opacity: 1; }
+			}
+		`;
+		document.head.appendChild(style);
+	}
+
+	// Add to page
+	document.body.appendChild(messageDiv);
+
+	// Auto-remove after 5 seconds
+	setTimeout(() => {
+		if (messageDiv.parentNode) {
+			messageDiv.style.animation = 'slideIn 0.3s ease-out reverse';
+			setTimeout(() => messageDiv.remove(), 300);
+		}
+	}, 5000);
+}

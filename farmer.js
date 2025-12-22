@@ -1,28 +1,54 @@
 let products = [];
 let requests = [];
+let bookings = [];
 
 // DOM elements
 const tabButtons = document.querySelectorAll(".tab-button");
 const sections = document.querySelectorAll(".section");
 const productForm = document.getElementById("product-form");
 const buyForm = document.getElementById("buy-form");
+const tractorForm = document.getElementById("tractor-form");
 const productDisplay = document.getElementById("product-display");
 const buyRequestDisplay = document.getElementById("buy-request-display");
+const bookingDisplay = document.getElementById("booking-display");
 const productCount = document.getElementById("product-count");
 const requestCount = document.getElementById("request-count");
+const bookingCount = document.getElementById("booking-count");
 
 // Tab switching functionality
+function switchToTab(sectionId) {
+  tabButtons.forEach((btn) => btn.classList.remove("active"));
+  sections.forEach((section) => section.classList.remove("active"));
+  
+  const targetButton = document.querySelector(`[data-section="${sectionId}"]`);
+  const targetSection = document.getElementById(`${sectionId}-section`);
+  
+  if (targetButton && targetSection) {
+    targetButton.classList.add("active");
+    targetSection.classList.add("active");
+  }
+}
+
 tabButtons.forEach((button) => {
   button.addEventListener("click", () => {
     const sectionId = button.dataset.section;
-
-    tabButtons.forEach((btn) => btn.classList.remove("active"));
-    button.classList.add("active");
-
-    sections.forEach((section) => section.classList.remove("active"));
-    document.getElementById(`${sectionId}-section`).classList.add("active");
+    switchToTab(sectionId);
   });
 });
+
+// Handle hash navigation (e.g., farmer.html#tractor)
+function handleHashNavigation() {
+  const hash = window.location.hash.substring(1); // Remove the #
+  if (hash && ['sell', 'buy', 'tractor'].includes(hash)) {
+    switchToTab(hash);
+  }
+}
+
+// Check for hash on page load
+document.addEventListener('DOMContentLoaded', handleHashNavigation);
+
+// Listen for hash changes
+window.addEventListener('hashchange', handleHashNavigation);
 
 // Utility functions
 function showSuccessMessage(container, message) {
@@ -216,3 +242,215 @@ buyForm.addEventListener("submit", function (e) {
 // Initialize
 renderProducts();
 renderRequests();
+
+// Tractor booking functionality
+const equipmentPrices = {
+  'tractor': 350,
+  'tractor-plowing': 400,
+  'tractor-harvester': 500,
+  'tractor-seeder': 300,
+  'cultivator': 250,
+  'thresher': 300,
+  'sprayer': 200,
+  'rotavator': 280
+};
+
+function updateBookingCount() {
+  bookingCount.textContent = `${bookings.length} Booking${bookings.length !== 1 ? 's' : ''}`;
+}
+
+function calculateCost() {
+  const equipmentType = document.getElementById('equipment-type').value;
+  const duration = document.getElementById('booking-duration').value;
+  
+  if (equipmentType && duration) {
+    const basePrice = equipmentPrices[equipmentType] || 350;
+    const hours = parseInt(duration);
+    const totalCost = basePrice * hours;
+    
+    // Update summary
+    const summary = document.getElementById('booking-summary');
+    const equipmentName = document.getElementById('equipment-type').selectedOptions[0].text;
+    const durationText = document.getElementById('booking-duration').selectedOptions[0].text;
+    const bookingDate = document.getElementById('booking-date').value;
+    
+    document.getElementById('summary-equipment').textContent = equipmentName;
+    document.getElementById('summary-duration').textContent = durationText;
+    document.getElementById('summary-cost').textContent = `₹${totalCost.toLocaleString()}`;
+    document.getElementById('summary-date').textContent = bookingDate || '-';
+    
+    summary.style.display = 'block';
+  }
+}
+
+function createBookingItem(booking, index) {
+  const statusClass = booking.status === 'confirmed' ? 'status-confirmed' : 
+                     booking.status === 'pending' ? 'status-pending' : 'status-cancelled';
+  
+  return `
+    <div class="listing-item booking-item">
+      <div class="listing-header">
+        <div>
+          <div class="listing-title">${booking.equipmentType}</div>
+          <div class="booking-status ${statusClass}">${booking.status.toUpperCase()}</div>
+        </div>
+        <button class="delete-btn" onclick="cancelBooking(${index})">
+          <i class="fas fa-times"></i> Cancel
+        </button>
+      </div>
+      <div class="listing-details">
+        <div class="listing-detail">
+          <i class="fas fa-user"></i>
+          <span>Farmer: ${booking.farmerName}</span>
+        </div>
+        <div class="listing-detail">
+          <i class="fas fa-phone"></i>
+          <span>${booking.contact}</span>
+        </div>
+        <div class="listing-detail">
+          <i class="fas fa-map-marker-alt"></i>
+          <span>Location: ${booking.location}</span>
+        </div>
+        <div class="listing-detail">
+          <i class="fas fa-calendar"></i>
+          <span>Date: ${booking.date}</span>
+        </div>
+        <div class="listing-detail">
+          <i class="fas fa-clock"></i>
+          <span>Duration: ${booking.duration} hours</span>
+        </div>
+        <div class="listing-detail">
+          <i class="fas fa-rupee-sign"></i>
+          <span>Cost: ₹${booking.cost.toLocaleString()}</span>
+        </div>
+        <div class="listing-detail">
+          <i class="fas fa-tools"></i>
+          <span>Work: ${booking.workType}</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderBookings() {
+  if (bookings.length === 0) {
+    bookingDisplay.innerHTML = `
+      <div class="empty-state">
+        <i class="fas fa-tractor"></i>
+        <p>No equipment bookings yet. Make your first booking!</p>
+      </div>
+    `;
+  } else {
+    bookingDisplay.innerHTML = bookings
+      .map((booking, index) => createBookingItem(booking, index))
+      .join('');
+  }
+  updateBookingCount();
+}
+
+// Global function for cancel booking
+window.cancelBooking = function(index) {
+  if (confirm('Are you sure you want to cancel this booking?')) {
+    bookings.splice(index, 1);
+    renderBookings();
+    showSuccessMessage(bookingDisplay, 'Booking cancelled successfully!');
+  }
+};
+
+// Add event listeners for cost calculation
+document.getElementById('equipment-type').addEventListener('change', calculateCost);
+document.getElementById('booking-duration').addEventListener('change', calculateCost);
+document.getElementById('booking-date').addEventListener('change', calculateCost);
+
+// Tractor form submission
+if (tractorForm) {
+  tractorForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const equipmentType = document.getElementById('equipment-type').value;
+    const duration = parseInt(document.getElementById('booking-duration').value);
+    const basePrice = equipmentPrices[equipmentType] || 350;
+    const totalCost = basePrice * duration;
+    
+    const booking = {
+      farmerName: document.getElementById('farmer-name').value.trim(),
+      contact: document.getElementById('farmer-contact').value.trim(),
+      location: document.getElementById('farm-location').value.trim(),
+      farmArea: document.getElementById('farm-area').value.trim(),
+      equipmentType: document.getElementById('equipment-type').selectedOptions[0].text,
+      date: document.getElementById('booking-date').value,
+      duration: duration,
+      workType: document.getElementById('work-type').selectedOptions[0].text,
+      specialRequirements: document.getElementById('special-requirements').value.trim(),
+      cost: totalCost,
+      status: 'pending',
+      bookingId: 'TRB' + Date.now().toString().slice(-6)
+    };
+    
+    if (booking.farmerName && booking.contact && booking.location && booking.equipmentType && booking.date && booking.workType) {
+      bookings.push(booking);
+      
+      // Send booking request to tractor owners (simulate API call)
+      sendBookingToTractorOwners(booking);
+      
+      renderBookings();
+      tractorForm.reset();
+      document.getElementById('booking-summary').style.display = 'none';
+      
+      // Show success message with booking details
+      const successMessage = `
+        Booking request sent to tractor owners! 
+        Booking ID: ${booking.bookingId}
+        Equipment: ${booking.equipmentType}
+        Date: ${booking.date}
+        Cost: ₹${booking.cost.toLocaleString()}
+        Status: Pending Confirmation
+      `;
+      
+      showSuccessMessage(bookingDisplay, successMessage);
+      
+      // Switch to bookings view
+      setTimeout(() => {
+        alert(`Booking Request Submitted Successfully!\n\nBooking ID: ${booking.bookingId}\nEquipment: ${booking.equipmentType}\nDate: ${booking.date}\nEstimated Cost: ₹${booking.cost.toLocaleString()}\n\nTractor owners have been notified. You will receive a confirmation call within 2 hours.`);
+      }, 500);
+    }
+  });
+}
+
+// Initialize bookings
+renderBookings();
+
+// Function to send booking request to tractor owners
+function sendBookingToTractorOwners(booking) {
+  // In a real application, this would be an API call to the backend
+  // The backend would then notify all tractor owners about the new booking request
+  
+  console.log('Sending booking request to tractor owners:', booking);
+  
+  // Store the booking request in localStorage for demo purposes
+  // In production, this would be handled by the backend database
+  const tractorBookingRequests = JSON.parse(localStorage.getItem('tractorBookingRequests') || '[]');
+  
+  const requestForTractorOwners = {
+    id: booking.bookingId,
+    farmerName: booking.farmerName,
+    contact: booking.contact,
+    location: booking.location,
+    farmArea: booking.farmArea,
+    equipmentType: booking.equipmentType,
+    date: booking.date,
+    duration: booking.duration,
+    workType: booking.workType,
+    specialRequirements: booking.specialRequirements,
+    cost: booking.cost,
+    status: 'pending',
+    requestTime: new Date().toLocaleString(),
+    timestamp: Date.now()
+  };
+  
+  tractorBookingRequests.push(requestForTractorOwners);
+  localStorage.setItem('tractorBookingRequests', JSON.stringify(tractorBookingRequests));
+  
+  // Simulate notification to tractor owners
+  console.log('Booking request stored for tractor owners to view');
+}

@@ -1,12 +1,9 @@
-//So to get current weather for London: 
-// JSON: http://api.weatherapi.com/v1/current.json?key=<YOUR_API_KEY>&q=London
+//Weather API Configuration
+// TEMPORARY: Using WeatherAPI.com until OpenWeather key is activated
+// OpenWeather key: 4400074d9033462fd4a80757c3469ca8 (waiting for activation)
 
-//To get 7 day weather for US Zipcode 07112: 
-// JSON: http://api.weatherapi.com/v1/forecast.json?key=<YOUR_API_KEY>&q=07112&days=7
-
-
-key = "005186776a4c4589a6e90608250407";
-url ="https://api.weatherapi.com/v1";
+key = "005186776a4c4589a6e90608250407";  // WeatherAPI.com (working)
+url = "https://api.weatherapi.com/v1";
 
 const locationInput = document.getElementById('cityInput');
 const searchButton = document.getElementById('search');   
@@ -72,47 +69,36 @@ async function fetchWeather(location){
         const response = await fetch(currentWeatherURL);
         if (response.ok) {
             const data = await response.json();
+            console.log("Current weather data:", data);
             displayWeather(data);
             updateBackground(data.current.condition.text);
+        } else {
+            const errorData = await response.json();
+            console.error("API Error:", errorData);
+            alert(`Error: ${errorData.error?.message || 'Failed to fetch weather data'}`);
         }
     } catch (error) {
-        console.log("Error fetching data", error);
+        console.error("Error fetching current weather:", error);
+        alert("Failed to fetch weather data. Please check your internet connection.");
     }
 
 
-    //------------------for hourly data----------------------------------
-    const hourNow = new Date().getHours();
-    const hourDisplay = 24 - hourNow;
-    if(hourDisplay == 0){
-        hourDisplay = 24;
-    }
-
-    let i=1;
-    while(i<(hourDisplay+1)){
-        const forecastHourlyURL= `${url}/forecast.json?key=${key}&q=${location}&hour=${hourNow}+${i}`;
-        try {
-            const response = await fetch(forecastHourlyURL);
-            if (response.ok) {
-                const data = await response.json();
-                displayHourlyForecast(data); 
-            }
-        } catch (error) {
-            console.log("Error fetching data", error);
-        }
-        i++;
-    }
-
-    //-----------------------for 10 days data----------------------------
+    //------------------for 10-day forecast data----------------------------------
     const forecastURL= `${url}/forecast.json?key=${key}&q=${location}&days=10`;
 
     try {
         const response = await fetch(forecastURL);
         if (response.ok) {
             const data = await response.json();
-            displayDaywiseForecast(data); 
+            console.log("Forecast data:", data);
+            displayHourlyForecast(data); 
+            displayDaywiseForecast(data);
+        } else {
+            const errorData = await response.json();
+            console.error("Forecast API Error:", errorData);
         }
     } catch (error) {
-        console.log("Error fetching data", error);
+        console.error("Error fetching forecast:", error);
     }
 }
 
@@ -120,15 +106,22 @@ async function fetchWeather(location){
 function displayWeather(data){
 
     // for Current Weather
-    getCity.textContent= data.location.name;
-    getRegion.textContent= data.location.region;
-    getCountry.textContent= data.location.country;
-    getTemperature.textContent = `${data.current.temp_c}°C`;
+    getCity.textContent = data.location.name;
+    getRegion.textContent = data.location.region;
+    getCountry.textContent = data.location.country;
+    
+    // Clear temperature element and set text
+    getTemperature.innerHTML = '';
+    getTemperature.textContent = `${Math.round(data.current.temp_c)}°C `;
+    
     getDescription.textContent = data.current.condition.text;
 
+    // Add weather icon
     var imageAdd = document.createElement("img");
     imageAdd.src = `https:${data.current.condition.icon}`;
     imageAdd.alt = data.current.condition.text;
+    imageAdd.style.width = "80px";
+    imageAdd.style.height = "80px";
     getTemperature.appendChild(imageAdd);
 }
 
@@ -137,7 +130,7 @@ function displayHourlyForecast(data){
 
     const hourlyForecastContainer = document.getElementById('hour');
     hourlyForecastContainer.innerHTML = ''; 
-    const todayHourlyForecast = data.forecast.forecastday[0].hour; //today's hourly data
+    const todayHourlyForecast = data.forecast.forecastday[0].hour;
 
     const currentHour = new Date(data.location.localtime).getHours();
 
@@ -148,9 +141,9 @@ function displayHourlyForecast(data){
             const hourlyCard = document.createElement('div');
             hourlyCard.classList.add('hData-card');
             hourlyCard.innerHTML = `
-                <p class="time">${hour}</p>
+                <p class="time">${hour}:00</p>
                 <img src="https:${hourData.condition.icon}" alt="${hourData.condition.text}" />
-                <p class="temp">${hourData.temp_c}°C</p>
+                <p class="temp">${Math.round(hourData.temp_c)}°C</p>
             `;
             hourlyForecastContainer.appendChild(hourlyCard);
         }
@@ -170,7 +163,7 @@ function displayDaywiseForecast(data){
         forecastCard.innerHTML = `
             <p class="date">${forecastData.date}</p>
             <img src="https:${forecastData.day.condition.icon}" alt="${forecastData.day.condition.text}" />
-            <p class="temp">${forecastData.day.maxtemp_c}°C / ${forecastData.day.mintemp_c}°C </p>
+            <p class="temp">${Math.round(forecastData.day.maxtemp_c)}°C / ${Math.round(forecastData.day.mintemp_c)}°C </p>
         `;
         dayWiseForecastContainer.appendChild(forecastCard);
     });

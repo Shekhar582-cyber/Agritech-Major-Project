@@ -45,6 +45,9 @@
         <button class="tab-button" data-section="buy">
           <i class="fas fa-shopping-cart"></i> Buy Products
         </button>
+        <button class="tab-button" data-section="tractor">
+          <i class="fas fa-tractor"></i> Book Tractor
+        </button>
       </nav>
 
       <main>
@@ -173,6 +176,161 @@
                 <div class="empty-state">
                   <i class="fas fa-clipboard-list"></i>
                   <p>No buy requests yet. Submit your first request!</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tractor Booking Section -->
+        <section id="tractor-section" class="section">
+          <div class="section-grid">
+            <div class="form-card">
+              <h3><i class="fas fa-tractor"></i> Book Agricultural Equipment</h3>
+              <form id="tractor-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="farmer-name">Your Name</label>
+                    <input type="text" id="farmer-name" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="farmer-contact">Contact Number</label>
+                    <input type="tel" id="farmer-contact" required />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="farm-location">Farm Location</label>
+                    <input
+                      type="text"
+                      id="farm-location"
+                      placeholder="e.g., Village, District"
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="farm-area">Farm Area (Acres)</label>
+                    <input
+                      type="number"
+                      id="farm-area"
+                      placeholder="e.g., 5"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="equipment-type">Equipment Type</label>
+                  <select id="equipment-type" required>
+                    <option value="">Select Equipment</option>
+                    <option value="tractor">Tractor (General Purpose)</option>
+                    <option value="tractor-plowing">Tractor with Plow</option>
+                    <option value="tractor-harvester">Tractor with Harvester</option>
+                    <option value="tractor-seeder">Tractor with Seeder</option>
+                    <option value="cultivator">Cultivator</option>
+                    <option value="thresher">Thresher</option>
+                    <option value="sprayer">Sprayer</option>
+                    <option value="rotavator">Rotavator</option>
+                  </select>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="booking-date">Required Date</label>
+                    <input type="date" id="booking-date" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="booking-duration">Duration (Hours)</label>
+                    <select id="booking-duration" required>
+                      <option value="">Select Duration</option>
+                      <option value="2">2 Hours - ₹800</option>
+                      <option value="4">4 Hours - ₹1,500</option>
+                      <option value="8">Full Day (8 Hours) - ₹2,800</option>
+                      <option value="16">2 Days - ₹5,200</option>
+                      <option value="24">3 Days - ₹7,500</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="work-type">Type of Work</label>
+                  <select id="work-type" required>
+                    <option value="">Select Work Type</option>
+                    <option value="plowing">Land Plowing</option>
+                    <option value="sowing">Seed Sowing</option>
+                    <option value="harvesting">Crop Harvesting</option>
+                    <option value="cultivation">Land Cultivation</option>
+                    <option value="spraying">Pesticide Spraying</option>
+                    <option value="transportation">Crop Transportation</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="special-requirements">Special Requirements (Optional)</label>
+                  <textarea
+                    id="special-requirements"
+                    rows="3"
+                    placeholder="Any specific requirements or instructions..."
+                  ></textarea>
+                </div>
+
+                <div class="booking-summary" id="booking-summary" style="display: none;">
+                  <h4><i class="fas fa-calculator"></i> Booking Summary</h4>
+                  <div class="summary-details">
+                    <p><strong>Equipment:</strong> <span id="summary-equipment">-</span></p>
+                    <p><strong>Duration:</strong> <span id="summary-duration">-</span></p>
+                    <p><strong>Estimated Cost:</strong> <span id="summary-cost">₹0</span></p>
+                    <p><strong>Date:</strong> <span id="summary-date">-</span></p>
+                  </div>
+                </div>
+
+                <button type="submit" class="submit-button">
+                  <i class="fas fa-calendar-check"></i> Book Equipment
+                </button>
+              </form>
+            </div>
+
+            <div class="listings-container">
+              <div class="listings-header">
+                <h3>Your Bookings</h3>
+                <span class="listings-count" id="booking-count">0 Bookings</span>
+              </div>
+              <div id="booking-display">
+                <div class="empty-state">
+                  <i class="fas fa-tractor"></i>
+                  <p>No equipment bookings yet. Make your first booking!</p>
+                </div>
+              </div>
+
+              <!-- Available Equipment Info -->
+              <div class="equipment-info">
+                <h4><i class="fas fa-info-circle"></i> Available Equipment</h4>
+                <div class="equipment-grid">
+                  <div class="equipment-card">
+                    <i class="fas fa-tractor"></i>
+                    <h5>Tractors</h5>
+                    <p>50+ HP tractors available</p>
+                    <span class="price">₹350/hour</span>
+                  </div>
+                  <div class="equipment-card">
+                    <i class="fas fa-cogs"></i>
+                    <h5>Harvesters</h5>
+                    <p>Combine harvesters</p>
+                    <span class="price">₹500/hour</span>
+                  </div>
+                  <div class="equipment-card">
+                    <i class="fas fa-seedling"></i>
+                    <h5>Seeders</h5>
+                    <p>Precision seed drills</p>
+                    <span class="price">₹250/hour</span>
+                  </div>
+                  <div class="equipment-card">
+                    <i class="fas fa-spray-can"></i>
+                    <h5>Sprayers</h5>
+                    <p>Boom & knapsack sprayers</p>
+                    <span class="price">₹200/hour</span>
+                  </div>
                 </div>
               </div>
             </div>

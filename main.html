@@ -66,7 +66,7 @@
       text-align: center;
     }
 
-    .loan-cards {
+    .service-cards {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 20px;
@@ -113,30 +113,7 @@
       transition: all 0.3s ease;
     }
 
-    /* Loan Guide section */
-    .loan-guide-section {
-      text-align: center;
-      margin-top: 50px;
-      background: var(--bg-primary, #fff) !important;
-      padding: 30px;
-      border-radius: 12px;
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
-      border: 1px solid rgba(76, 175, 80, 0.1);
-      transition: all 0.3s ease;
-    }
 
-    .loan-guide-section h2 {
-      color: var(--text-primary, #333) !important;
-      font-size: 2rem;
-      font-weight: 600;
-      margin-bottom: 1rem;
-    }
-
-    .loan-guide-section p {
-      color: var(--text-secondary, #666) !important;
-      font-size: 1.1rem;
-      margin-bottom: 1.5rem;
-    }
 
     .btn-green {
       display: inline-block;
@@ -185,19 +162,7 @@
       border: 1px solid #404040;
     }
 
-    [data-theme="dark"] .loan-guide-section {
-      background: #2d2d2d !important;
-      border-color: #404040;
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-    }
 
-    [data-theme="dark"] .loan-guide-section h2 {
-      color: #ffffff !important;
-    }
-
-    [data-theme="dark"] .loan-guide-section p {
-      color: #cccccc !important;
-    }
 
     [data-theme="dark"] .container header h1 {
       color: #ffffff !important;
@@ -234,10 +199,7 @@
       transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease !important;
     }
 
-    /* Force text color inheritance */
-    .loan-guide-section *:not(.btn-green) {
-      color: inherit !important;
-    }
+
 
     .container *:not(.btn-green):not(select) {
       color: inherit !important;
@@ -342,7 +304,9 @@
         <li><a href="shopkeeper.html">🏪 Shopkeeper Listings</a></li>
         <li><a href="chat.html">🤖 ChatBot</a></li>
         <li><a href="ollama-predictions.html">🧠 Ollama AI Predictions</a></li>
+        <li><a href="disease-prediction.html">🔬 AI Disease Detection</a></li>
         <li><a href="plantation.html">🌳 Plantation</a></li>
+        <li><a href="intercropping.html">🌱 Intercropping Guide</a></li>
         <li>
           <a href="./Crop_Planning/templates/cropplan.html">📅 Crop Planning</a>
         </li>
@@ -553,54 +517,76 @@
             </div>
           </div>
         </a>
+
+        <a href="disease-prediction.html" class="grid-item">
+          <img
+            src="https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?w=500&auto=format&fit=crop&q=60"
+            alt="AI Disease Detection" loading="lazy" />
+          <div class="grid-item-content">
+            <h3>🔬 AI Disease Detection</h3>
+            <p>
+              Upload plant images for instant AI-powered disease diagnosis using Llama 3.2 Vision. 
+              Get detailed treatment recommendations.
+            </p>
+            <div class="grid-item-footer">
+              <span class="feature-badge">Vision AI</span>
+              <span class="arrow-icon">→</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="intercropping.html" class="grid-item">
+          <img src="https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3" alt="Intercropping Guide" loading="lazy" />
+          <div class="grid-item-content">
+            <h3>🌱 Intercropping Guide</h3>
+            <p>
+              Maximize farm productivity with intelligent crop combinations, companion planting, 
+              and sustainable intercropping strategies.
+            </p>
+            <div class="grid-item-footer">
+              <span class="feature-badge">Sustainable</span>
+              <span class="arrow-icon">→</span>
+            </div>
+          </div>
+        </a>
       </section>
 
       <body>
         <div class="container">
           <header>
-            <h1>Smart Loan Guide for Farmers</h1>
-            <p>Select the type of loan you want to apply for:</p>
+            <h1>AgriTech Services</h1>
+            <p>Access agricultural services, equipment booking, and farming resources:</p>
           </header>
 
-          <div class="loan-cards">
+          <div class="service-cards">
             <div class="loan-card" data-type="crop">
               <img
                 src="https://5.imimg.com/data5/SELLER/Default/2024/2/389292204/CR/MJ/TT/191214086/fresh-wheat-crop.webp"
-                alt="Crop Cultivation">
-              <span>Crop Cultivation</span>
+                alt="Crop Management">
+              <span>🌾 Crop Management</span>
             </div>
             <div class="loan-card" data-type="equipment">
               <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1DzqFJ-uX4N9Hm1AO-o88YUgG40sl6WPJTg&s"
                 alt="Farm Equipment">
-              <span>Farm Equipment</span>
+              <span>🔧 Farm Equipment</span>
             </div>
             <div class="loan-card" data-type="water">
               <img
                 src="https://img-cdn.publive.online/fit-in/1200x675/filters:format(webp)/saur-energy/media/post_attachments/2017/06/Solar-Pump-Irrigators.jpg"
-                alt="Water Source">
-              <span>Water Source Development</span>
+                alt="Irrigation Systems">
+              <span>💧 Irrigation Systems</span>
             </div>
-            <div class="loan-card" data-type="land">
-              <img src="https://genuineplots.com/images/propertytype/featured1-compressed.jpg" alt="Land Purchase">
-              <span>Land Purchase</span>
+            <div class="loan-card" data-type="marketplace">
+              <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=500" alt="Marketplace">
+              <span>🛒 Marketplace</span>
+            </div>
+            <div class="loan-card" data-type="tractor" onclick="window.location.href='farmer.html#tractor'">
+              <img src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=500&h=300&fit=crop&crop=center" alt="Tractor Booking">
+              <span>🚜 Tractor Booking</span>
             </div>
           </div>
 
-          <!-- Loan Guide Redirect Section -->
-          <section id="loan-guide" class="loan-guide-section">
-            <h2>Smart Loan Eligibility Guide</h2>
-            <p>Get step-by-step assistance for applying for agricultural loans.</p>
-            <div style="margin-top: 20px;">
-              <a href="smart_loan.html" class="btn-green" id="goLoanGuide" style="margin-right: 20px;">Go to Smart Loan
-                Guide</a>
-              <label for="languageSelect">Language:</label>
-              <select id="languageSelect" class="language-select">
-                <option value="en">English</option>
-                <option value="hi">हिन्दी</option>
-              </select>
-            </div>
 
-          </section>
         </div>
     </main>
   </nav>
@@ -744,8 +730,8 @@
 
   <!-- JavaScript Files -->
   <script src="main.js"></script>
-  Logout-Button
   <script src="theme.js"></script>
+  <script src="role-utils.js"></script>
 
   <button class="scroll-to-top" id="scrollToTop" title="Back to top">
     <i class="fas fa-arrow-up"></i>
@@ -926,11 +912,36 @@
       }
     });
 
-    // Loan Guide Language Selection
-    document.getElementById('goLoanGuide').addEventListener('click', function (event) {
-      event.preventDefault();
-      const lang = document.getElementById('languageSelect').value;
-      window.location.href = `smart_loan.html?lang=${lang}`;
+    // Handle service card clicks
+    document.querySelectorAll('.loan-card').forEach(card => {
+      card.addEventListener('click', function() {
+        const type = this.getAttribute('data-type');
+        
+        switch(type) {
+          case 'tractor':
+            // Navigate to farmer page with tractor tab
+            window.location.href = 'farmer.html#tractor';
+            break;
+          case 'equipment':
+            // Navigate to equipment/shopkeeper page
+            window.location.href = 'shopkeeper.html';
+            break;
+          case 'crop':
+            // Navigate to crop management features
+            window.location.href = 'plantation.html';
+            break;
+          case 'water':
+            // Navigate to irrigation/water management
+            window.location.href = 'cropCalendar.html';
+            break;
+          case 'marketplace':
+            // Navigate to marketplace
+            window.location.href = 'farmer.html';
+            break;
+          default:
+            console.log(`Clicked on ${type} service`);
+        }
+      });
     });
   </script>
 

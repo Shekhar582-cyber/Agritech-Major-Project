@@ -50,7 +50,21 @@ async function setupFirebaseAuth() {
         const credential = GoogleAuthProvider.credentialFromResult(result);
         const user = result.user;
         console.log(user);
-        window.location.href = "index.html"; // Redirect to home page after successful login
+        
+        // Store user info in localStorage
+        localStorage.setItem('googleUser', JSON.stringify({
+          email: user.email,
+          name: user.displayName,
+          photo: user.photoURL,
+          uid: user.uid
+        }));
+        
+        // For Google users, default to main.html (can be enhanced later)
+        // In future: check if user exists in MongoDB and get their role
+        localStorage.setItem('userRole', 'buyer'); // Default role for Google users
+        
+        // Redirect to dashboard after successful login
+        window.location.href = "main.html";
       } catch (error) {  
         const errorCode = error.code;
         const errorMessage = error.message;

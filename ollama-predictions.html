@@ -406,6 +406,11 @@
                 <p>Analyze soil conditions and get recommendations for improvement and fertilization.</p>
             </div>
 
+            <div class="prediction-card" onclick="showPredictionForm('intercropping')">
+                <h3><i class="fas fa-seedling"></i> Intercropping Recommendations</h3>
+                <p>Get AI-powered intercropping combinations to maximize yield, improve soil health, and reduce pest risks.</p>
+            </div>
+
             <div class="prediction-card" onclick="showPredictionForm('general')">
                 <h3><i class="fas fa-comments"></i> General Farming Advice</h3>
                 <p>Ask any farming question and get expert advice from our local Llama3 agricultural assistant.</p>
@@ -552,6 +557,41 @@
                         <div class="form-group">
                             <label for="farmSize">Farm Size (acres):</label>
                             <input type="number" id="farmSize" placeholder="Enter farm size">
+                        </div>
+                    `
+                },
+                intercropping: {
+                    title: '🌱 Intercropping Recommendations',
+                    placeholder: 'Describe your main crop, farm size, soil type, and intercropping goals (pest control, nitrogen fixation, companion planting, etc.)...',
+                    fields: `
+                        <div class="form-group">
+                            <label for="mainCrop">Main Crop:</label>
+                            <select id="mainCrop">
+                                <option value="">Select main crop</option>
+                                <option value="Rice">Rice</option>
+                                <option value="Wheat">Wheat</option>
+                                <option value="Maize">Maize</option>
+                                <option value="Cotton">Cotton</option>
+                                <option value="Sugarcane">Sugarcane</option>
+                                <option value="Soybean">Soybean</option>
+                                <option value="Tomato">Tomato</option>
+                                <option value="Potato">Potato</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="farmArea">Farm Area (acres):</label>
+                            <input type="number" id="farmArea" placeholder="e.g., 5.0" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="intercroppingGoal">Primary Goal:</label>
+                            <select id="intercroppingGoal">
+                                <option value="">Select goal</option>
+                                <option value="Pest Control">Natural Pest Control</option>
+                                <option value="Nitrogen Fixation">Soil Nitrogen Enhancement</option>
+                                <option value="Companion Planting">Companion Planting Benefits</option>
+                                <option value="Space Optimization">Maximum Space Utilization</option>
+                                <option value="Risk Diversification">Crop Risk Diversification</option>
+                            </select>
                         </div>
                     `
                 },

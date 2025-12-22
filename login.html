@@ -15,7 +15,8 @@
   <div class="form-container">
     <!-- Add the theme toggle button -->
     <div style="position: absolute; top: 20px; right: 20px;">
-      <button class="theme-toggle" aria-label="Toggle dark/light mode" style="background: rgba(46, 125, 50, 0.1); border: 1px solid rgba(46, 125, 50, 0.3); color: #2e7d32;">
+      <button class="theme-toggle" aria-label="Toggle dark/light mode"
+        style="background: rgba(46, 125, 50, 0.1); border: 1px solid rgba(46, 125, 50, 0.3); color: #2e7d32;">
         <i class="fas fa-sun sun-icon"></i>
         <i class="fas fa-moon moon-icon"></i>
         <span class="theme-text">Light</span>
@@ -32,24 +33,36 @@
     </div>
 
     <!-- Login form -->
-    <form onsubmit="handleLogin(event)">
+    <form>
       <div class="input-group">
         <i class="fas fa-envelope"></i>
         <input type="email" id="email" placeholder="Enter your email" required>
       </div>
       <div class="input-group">
         <i class="fas fa-lock"></i>
-        <input type="password" id="password" placeholder="Create a strong password" required oninput="checkPasswordStrength()">
-        <button type="button" class="password-toggle" onclick="togglePassword()">
+        <input type="password" id="password" placeholder="Enter your password" required>
+        <button type="button" class="password-toggle">
           <i class="fas fa-eye" id="password-eye"></i>
         </button>
       </div>
       <button type="submit">Login</button>
+      
+      <div class="divider">
+        <span>OR</span>
+      </div>
+      
+      <button type="button" id="google-login-btn" class="google-btn">
+        <i class="fab fa-google"></i> Sign in with Google
+      </button>
+      
       <p>Don't have an account? <a href="register.html">Register</a></p>
+      <p><a href="forgot-password.html">Forgot Password?</a></p>
     </form>
   </div>
+  <script src="auth.js"></script>
   <script src="login.js"></script>
   <script src="theme.js"></script>
+  <script type="module" src="firebase.js"></script>
 </body>
 
 </html>
