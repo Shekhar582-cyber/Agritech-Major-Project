@@ -6,9 +6,12 @@ Simplified AgriTech Model Evaluation
 import pandas as pd
 import numpy as np
 import joblib
+import matplotlib.pyplot as plt
+import seaborn as sns
 from sklearn.model_selection import train_test_split, cross_val_score
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
 from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error
+from sklearn.metrics import confusion_matrix, classification_report, ConfusionMatrixDisplay
 import warnings
 warnings.filterwarnings('ignore')
 

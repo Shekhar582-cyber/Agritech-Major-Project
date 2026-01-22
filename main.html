@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="scroll-behavior: smooth;">
 
 <head>
   <link rel="icon" type="image/png" href="images/logo.png">
@@ -15,10 +15,10 @@
     rel="stylesheet" />
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="/AgriTech/images/logo.png" />
+  <link rel="icon" type="image/png" href="images/logo.png">
 
   <!-- CSS -->
-  <link rel="stylesheet" href="../static/style.css" />
+  <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="main.css" />
   <link rel="stylesheet" href="theme.css" />
 
@@ -71,6 +71,7 @@
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 20px;
       margin: 30px 0;
+      animation: fadeInUp 0.8s ease-out 0.4s backwards;
     }
 
     .loan-card {
@@ -81,14 +82,34 @@
       overflow: hidden;
       text-align: center;
       box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
       cursor: pointer;
+      position: relative;
+      animation: slideInScale 0.6s ease-out backwards;
+      animation-delay: calc(var(--card-index, 0) * 0.1s);
+    }
+
+    .loan-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(76, 175, 80, 0.05), rgba(102, 187, 106, 0.05));
+      opacity: 0;
+      transition: all 0.5s ease;
+      z-index: 1;
+    }
+
+    .loan-card:hover::before {
+      opacity: 1;
     }
 
     .loan-card:hover {
-      transform: translateY(-8px) scale(1.02);
-      box-shadow: 0 12px 30px rgba(76, 175, 80, 0.2);
-      border-color: rgba(76, 175, 80, 0.4);
+      transform: translateY(-12px) scale(1.04);
+      box-shadow: 0 20px 40px rgba(76, 175, 80, 0.3);
+      border-color: rgba(76, 175, 80, 0.6);
     }
 
     .loan-card img {
@@ -96,11 +117,13 @@
       height: 150px;
       /* Fixed height for uniformity */
       object-fit: cover;
-      transition: transform 0.3s ease;
+      transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      filter: brightness(1) saturate(1);
     }
 
     .loan-card:hover img {
-      transform: scale(1.05);
+      transform: scale(1.1) rotate(1deg);
+      filter: brightness(1.1) saturate(1.2);
     }
 
     .loan-card span {
@@ -110,7 +133,14 @@
       background: rgba(76, 175, 80, 0.1);
       color: var(--text-primary, #333) !important;
       border-top: 1px solid rgba(76, 175, 80, 0.2);
-      transition: all 0.3s ease;
+      transition: all 0.4s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .loan-card:hover span {
+      background: rgba(76, 175, 80, 0.2);
+      transform: translateY(-2px);
     }
 
 
@@ -292,14 +322,14 @@
     <nav>
       <ul>
         <li>
-          <a href="/Crop Recommendation/templates/index.html">🌱 Crop Recommendation</a>
+          <a href="Crop Recommendation/templates/index.html">🌱 Crop Recommendation</a>
         </li>
         <li>
-          <a href="crop-yield-prediction">📊 Yield Prediction</a>
+          <a href="Crop Yield Prediction/crop_yield_app/templates/index.html">📊 Yield Prediction</a>
         </li>
 
         <li><a href="organic.html">🌿 Organic Farming</a></li>
-        <li><a href="farmer.html">👥 Farmer Network</a></li>
+        <li><a href="#grid-container">👥 Agricultural Services</a></li>
         <li><a href="weather.html">⛅ Weather Check</a></li>
         <li><a href="shopkeeper.html">🏪 Shopkeeper Listings</a></li>
         <li><a href="chat.html">🤖 ChatBot</a></li>
@@ -330,7 +360,7 @@
 
       <!-- Grid Section (Cards) -->
       <section class="grid-container">
-        <a href="Crop Recommendation/templates/index.html" class="grid-item">
+        <a href="Crop Recommendation/templates/index.html" class="grid-item" style="--item-index: 0;">
           <img src="images/crop.avif" alt="Crop Recommendation" loading="lazy" />
           <div class="grid-item-content">
             <h3>Crop Recommendation</h3>
@@ -345,7 +375,7 @@
           </div>
         </a>
 
-        <a href="crop-yield-prediction" class="grid-item">
+        <a href="crop-yield-prediction" class="grid-item" style="--item-index: 1;">
           <img src="images/yield.avif" alt="Yield Prediction" loading="lazy" />
           <div class="grid-item-content">
             <h3>Yield Prediction</h3>
@@ -362,7 +392,7 @@
 
 
 
-        <a href="organic.html" class="grid-item">
+        <a href="organic.html" class="grid-item" style="--item-index: 2;">
           <img src="images/organic.jpg" alt="Organic Farming Guide" loading="lazy" />
           <div class="grid-item-content">
             <h3>Organic Farming Guide</h3>
@@ -377,7 +407,7 @@
           </div>
         </a>
 
-        <a href="weather.html" class="grid-item">
+        <a href="weather.html" class="grid-item" style="--item-index: 3;">
           <img src="images/weather.webp" alt="Weather check" loading="lazy" />
           <div class="grid-item-content">
             <h3>Weather Check</h3>
@@ -392,13 +422,13 @@
           </div>
         </a>
 
-        <a href="farmer.html" class="grid-item">
-          <img src="images/farmer.avif" alt="Farmer Connection" loading="lazy" />
+        <a href="Forum/forum.html" class="grid-item" style="--item-index: 4;">
+          <img src="https://cdn-icons-png.flaticon.com/512/3063/3063826.png" alt="Farmer Forum" loading="lazy"
+            style="width:100%; height:200px; object-fit:cover; border-radius:8px;" />
           <div class="grid-item-content">
-            <h3>Farmer Connection</h3>
+            <h3>Farmer Forum</h3>
             <p>
-              Connect with fellow farmers, share experiences, and access
-              resources to improve your farming practices.
+              Connect with other farmers, share advice, and discuss tips for improving yields and efficiency.
             </p>
             <div class="grid-item-footer">
               <span class="feature-badge">Community</span>
@@ -407,7 +437,7 @@
           </div>
         </a>
 
-        <a href="shopkeeper.html" class="grid-item">
+        <a href="shopkeeper.html" class="grid-item" style="--item-index: 5;">
           <img src="images/shopkeeper.avif" alt="Shopkeeper Listings" loading="lazy" />
           <div class="grid-item-content">
             <h3>Shopkeeper Listings</h3>
@@ -422,7 +452,7 @@
           </div>
         </a>
 
-        <a href="chat.html" class="grid-item">
+        <a href="chat.html" class="grid-item" style="--item-index: 6;">
           <img src="images/Community.jpg" alt="Community Chat" loading="lazy" />
           <div class="grid-item-content">
             <h3>AI ChatBot</h3>
@@ -437,7 +467,7 @@
           </div>
         </a>
 
-        <a href="plantation.html" class="grid-item">
+        <a href="plantation.html" class="grid-item" style="--item-index: 7;">
           <img src="images/Plantation.avif" alt="Plantation Guidance" loading="lazy" />
           <div class="grid-item-content">
             <h3>Plantation Guidance</h3>
@@ -452,7 +482,7 @@
           </div>
         </a>
 
-        <a href="Crop_Planning/templates/cropplan.html" class="grid-item">
+        <a href="Crop_Planning/templates/cropplan.html" class="grid-item" style="--item-index: 8;">
           <img src="images/Cropplan.jpg" alt="Crop Planning" loading="lazy" />
           <div class="grid-item-content">
             <h3>Crop Planning</h3>
@@ -467,7 +497,7 @@
           </div>
         </a>
 
-        <a href="Labour_Alerts/templates/labour.html" class="grid-item">
+        <a href="Labour_Alerts/templates/labour.html" class="grid-item" style="--item-index: 9;">
           <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStjJBgIGmDDh6NzJSUF8AmM_TuDO_MEPiOIA&s"
             alt="Schedule Labour & Alerts" loading="lazy" />
           <div class="grid-item-content">
@@ -483,25 +513,7 @@
           </div>
         </a>
 
-        <a href="Forum/forum.html" class="grid-item">
-          <img src="https://cdn-icons-png.flaticon.com/512/3063/3063826.png" alt="Farmer Forum" loading="lazy"
-            style="width:100%; height:200px; object-fit:cover; border-radius:8px;" />
-
-          <div class="grid-item-content">
-            <h3>Farmer Forum</h3>
-            <p>
-              Connect with other farmers, share advice, and discuss tips for improving yields and efficiency.
-            </p>
-            <div class="grid-item-footer">
-              <span class="feature-badge">Community</span>
-              <span class="arrow-icon">→</span>
-            </div>
-          </div>
-        </a>
-
-
-
-        <a href="ollama-predictions.html" class="grid-item">
+        <a href="ollama-predictions.html" class="grid-item" style="--item-index: 10;">
           <img
             src="https://images.unsplash.com/photo-1677442136019-21780ecad995?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3"
             alt="Ollama AI Predictions" loading="lazy" />
@@ -518,7 +530,7 @@
           </div>
         </a>
 
-        <a href="disease-prediction.html" class="grid-item">
+        <a href="disease-prediction.html" class="grid-item" style="--item-index: 11;">
           <img
             src="https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?w=500&auto=format&fit=crop&q=60"
             alt="AI Disease Detection" loading="lazy" />
@@ -535,7 +547,7 @@
           </div>
         </a>
 
-        <a href="intercropping.html" class="grid-item">
+        <a href="intercropping.html" class="grid-item" style="--item-index: 12;">
           <img src="https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3" alt="Intercropping Guide" loading="lazy" />
           <div class="grid-item-content">
             <h3>🌱 Intercropping Guide</h3>
@@ -559,30 +571,30 @@
           </header>
 
           <div class="service-cards">
-            <div class="loan-card" data-type="crop">
+            <div class="loan-card" data-type="crop" style="--card-index: 0;">
               <img
                 src="https://5.imimg.com/data5/SELLER/Default/2024/2/389292204/CR/MJ/TT/191214086/fresh-wheat-crop.webp"
                 alt="Crop Management">
               <span>🌾 Crop Management</span>
             </div>
-            <div class="loan-card" data-type="equipment">
+            <div class="loan-card" data-type="equipment" style="--card-index: 1;">
               <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1DzqFJ-uX4N9Hm1AO-o88YUgG40sl6WPJTg&s"
                 alt="Farm Equipment">
               <span>🔧 Farm Equipment</span>
             </div>
-            <div class="loan-card" data-type="water">
+            <div class="loan-card" data-type="water" style="--card-index: 2;">
               <img
                 src="https://img-cdn.publive.online/fit-in/1200x675/filters:format(webp)/saur-energy/media/post_attachments/2017/06/Solar-Pump-Irrigators.jpg"
                 alt="Irrigation Systems">
               <span>💧 Irrigation Systems</span>
             </div>
-            <div class="loan-card" data-type="marketplace">
+            <div class="loan-card" data-type="marketplace" style="--card-index: 3;">
               <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=500" alt="Marketplace">
               <span>🛒 Marketplace</span>
             </div>
-            <div class="loan-card" data-type="tractor" onclick="window.location.href='farmer.html#tractor'">
+            <div class="loan-card" data-type="tractor" onclick="window.location.href='cropCalendar.html'" style="--card-index: 4;">
               <img src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=500&h=300&fit=crop&crop=center" alt="Tractor Booking">
-              <span>🚜 Tractor Booking</span>
+              <span>🚜 Agricultural Calendar</span>
             </div>
           </div>
 
@@ -738,6 +750,39 @@
   </button>
 
   <script>
+    // Smooth page load animation
+    document.addEventListener('DOMContentLoaded', function() {
+      // Add loading class to body
+      document.body.style.opacity = '0';
+      document.body.style.transform = 'translateY(20px)';
+      document.body.style.transition = 'all 0.8s ease-out';
+      
+      // Animate in after a brief delay
+      setTimeout(() => {
+        document.body.style.opacity = '1';
+        document.body.style.transform = 'translateY(0)';
+      }, 100);
+      
+      // Add intersection observer for scroll animations
+      const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+      };
+      
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.style.animationPlayState = 'running';
+          }
+        });
+      }, observerOptions);
+      
+      // Observe all grid items and service cards
+      document.querySelectorAll('.grid-item, .loan-card').forEach(item => {
+        observer.observe(item);
+      });
+    });
+
     // Scroll to top functionality
     const scrollToTopBtn = document.getElementById("scrollToTop");
 
@@ -919,8 +964,8 @@
         
         switch(type) {
           case 'tractor':
-            // Navigate to farmer page with tractor tab
-            window.location.href = 'farmer.html#tractor';
+            // Navigate to crop calendar
+            window.location.href = 'cropCalendar.html';
             break;
           case 'equipment':
             // Navigate to equipment/shopkeeper page
@@ -936,7 +981,7 @@
             break;
           case 'marketplace':
             // Navigate to marketplace
-            window.location.href = 'farmer.html';
+            window.location.href = 'shopkeeper.html';
             break;
           default:
             console.log(`Clicked on ${type} service`);

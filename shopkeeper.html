@@ -4,406 +4,550 @@
     <link rel="icon" type="image/png" href="images/logo.png">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AgriTech - Punjab Dealers Directory</title>
-    <link rel="icon" type="image/png" href="/AgriTech/images/logo.png">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-    rel="stylesheet" />
-    <link rel="stylesheet" href="shopkeeper.css">
+    <title>Equipment Directory Dashboard - AgriTech Platform</title>
+    <link rel="icon" type="image/png" href="images/logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="theme.css">
+    <style>
+      :root {
+        --primary-color: #ff9800;
+        --primary-dark: #f57c00;
+        --secondary-color: #4caf50;
+        --accent-color: #2196f3;
+        --success-color: #4caf50;
+        --warning-color: #ff9800;
+        --error-color: #f44336;
+        --text-primary: #333;
+        --text-secondary: #666;
+        --bg-primary: #ffffff;
+        --bg-secondary: #f8f9fa;
+        --border-color: #e0e0e0;
+        --shadow: 0 2px 10px rgba(0,0,0,0.1);
+        --shadow-hover: 0 8px 25px rgba(0,0,0,0.15);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #ff9800 0%, #ffa726 100%);
+        min-height: 100vh;
+        color: var(--text-primary);
+      }
+
+      .navbar {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 1rem 0;
+        box-shadow: var(--shadow);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+      }
+
+      .navbar-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 2rem;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+      }
+
+      .logo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .dashboard-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: white;
+        margin-left: 1rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        animation: pulse 2s infinite;
+        background: linear-gradient(135deg, #ff9800, #f57c00);
+      }
+
+      @keyframes pulse {
+        0% { box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+        50% { box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+        100% { box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+      }
+
+      .nav-buttons {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: var(--bg-secondary);
+        border-radius: 25px;
+        font-size: 0.9rem;
+      }
+
+      .btn {
+        padding: 0.6rem 1.2rem;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .btn-secondary {
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+      }
+
+      .btn-secondary:hover {
+        background: var(--border-color);
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+
+      .dashboard-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        color: white;
+      }
+
+      .dashboard-header h1 {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      }
+
+      .dashboard-header p {
+        font-size: 1.2rem;
+        opacity: 0.9;
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: var(--shadow);
+        transition: all 0.3s ease;
+        text-align: center;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-hover);
+      }
+
+      .stat-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        display: block;
+      }
+
+      .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+      }
+
+      .stat-label {
+        color: var(--text-secondary);
+        font-weight: 500;
+      }
+
+      .features-section {
+        background: white;
+        border-radius: 20px;
+        padding: 3rem;
+        box-shadow: var(--shadow);
+        margin-bottom: 3rem;
+      }
+
+      .section-title {
+        font-size: 2rem;
+        font-weight: 600;
+        margin-bottom: 2rem;
+        text-align: center;
+        color: var(--text-primary);
+      }
+
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+      }
+
+      .feature-card {
+        background: var(--bg-secondary);
+        border-radius: 15px;
+        padding: 2rem;
+        text-decoration: none;
+        color: inherit;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .feature-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+      }
+
+      .feature-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-hover);
+        border-color: var(--primary-color);
+      }
+
+      .feature-card:hover::before {
+        transform: scaleX(1);
+      }
+
+      .feature-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        display: block;
+        text-align: center;
+      }
+
+      .feature-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        text-align: center;
+      }
+
+      .feature-description {
+        color: var(--text-secondary);
+        text-align: center;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+      }
+
+      .feature-badge {
+        display: inline-block;
+        background: var(--primary-color);
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+
+      .quick-actions {
+        background: white;
+        border-radius: 20px;
+        padding: 3rem;
+        box-shadow: var(--shadow);
+        margin-bottom: 3rem;
+      }
+
+      .actions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+      }
+
+      .action-btn {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        color: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        text-decoration: none;
+        text-align: center;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+      }
+
+      .action-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(255, 152, 0, 0.3);
+      }
+
+      .action-btn i {
+        display: block;
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .directory-insights {
+        background: white;
+        border-radius: 20px;
+        padding: 3rem;
+        box-shadow: var(--shadow);
+      }
+
+      .insights-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+      }
+
+      .insight-card {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        padding: 2rem;
+        border-radius: 12px;
+        text-align: center;
+      }
+
+      .insight-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+      }
+
+      .insight-label {
+        color: var(--text-secondary);
+        font-weight: 500;
+      }
+
+      .footer-info {
+        text-align: center;
+        color: white;
+        margin-top: 3rem;
+        opacity: 0.8;
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          padding: 1rem;
+        }
+        
+        .dashboard-header h1 {
+          font-size: 2rem;
+        }
+        
+        .features-grid {
+          grid-template-columns: 1fr;
+        }
+        
+        .navbar-content {
+          padding: 0 1rem;
+        }
+
+        .dashboard-badge {
+          font-size: 0.8rem;
+          padding: 0.4rem 0.8rem;
+          margin-left: 0.5rem;
+        }
+      }
+    </style>
   </head>
 
   <body>
-    <!-- Header -->
-    <header class="header">
-      <div class="header-content">
-        <h1>Punjab Agricultural Dealers Directory</h1>
-        <p class="header-subtitle">
-          Your comprehensive guide to agricultural solutions across Punjab
-        </p>
-        <div style="display: flex; gap: 1rem; align-items: center;">
-          <button class="theme-toggle" aria-label="Toggle dark/light mode" style="background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.3); color: white;">
+    <nav class="navbar">
+      <div class="navbar-content">
+        <div class="brand">
+          <a href="#" class="logo">
+            <i class="fas fa-tools"></i>
+            Equipment Directory
+          </a>
+          <span class="dashboard-badge">
+            <i class="fas fa-tools"></i> Active: Equipment Directory Dashboard
+          </span>
+        </div>
+        <div class="nav-buttons">
+          <div class="user-info">
+            <i class="fas fa-user-circle"></i>
+            <span id="user-name">Equipment Directory</span>
+          </div>
+          <button class="theme-toggle btn btn-secondary" aria-label="Toggle dark/light mode">
             <i class="fas fa-sun sun-icon"></i>
             <i class="fas fa-moon moon-icon"></i>
-            <span class="theme-text">Light</span>
           </button>
-          <a href="main.html" class="back-button"> ← Back to Main </a>
-        </div>
-      </div>
-    </header>
-
-    <!-- Main Content -->
-    <main class="main-content">
-      <div class="search-container">
-        <div class="search-bar">
-          <div class="search-input-wrapper">
-            <i class="fas fa-search search-icon"></i>
-            <input
-              type="text"
-              class="search-input"
-              placeholder="Search dealers, locations, or services..."
-              id="searchInput"
-            />
-            <button class="clear-search" id="clearSearch" style="display: none;">
-              <i class="fas fa-times"></i>
-            </button>
-          </div>
-        </div>
-        
-        <!-- Filter Controls -->
-        <div class="filter-controls">
-          <div class="filter-group">
-            <label for="categoryFilter">Category:</label>
-            <select id="categoryFilter" class="filter-select">
-              <option value="all">All Categories</option>
-              <option value="pesticide">Pesticide & Insecticide</option>
-              <option value="tractor">Tractor Leasing</option>
-              <option value="harvester">Harvester Leasing</option>
-              <option value="equipment">Other Equipment</option>
-            </select>
-          </div>
-          
-          <div class="filter-group">
-            <label for="locationFilter">Location:</label>
-            <select id="locationFilter" class="filter-select">
-              <option value="all">All Locations</option>
-              <option value="ludhiana">Ludhiana</option>
-              <option value="amritsar">Amritsar</option>
-              <option value="fazilka">Fazilka</option>
-              <option value="sangrur">Sangrur</option>
-            </select>
-          </div>
-          
-          <div class="filter-group">
-            <label for="sortBy">Sort by:</label>
-            <select id="sortBy" class="filter-select">
-              <option value="name">Name (A-Z)</option>
-              <option value="name-desc">Name (Z-A)</option>
-              <option value="location">Location</option>
-            </select>
-          </div>
-          
-          <button class="reset-filters" id="resetFilters">
-            <i class="fas fa-undo"></i>
-            Reset
-          </button>
-        </div>
-        
-        <!-- Results Summary -->
-        <div class="results-summary" id="resultsSummary">
-          <span id="resultsCount">0</span> dealers found
-        </div>
-      </div>
-
-      <!-- Pesticide & Insecticide Sellers -->
-      <section class="section" id="pesticide-sellers" data-category="pesticide">
-        <div class="section-header">
-          <h2 class="section-title">
-            <span class="section-icon">🐛</span>
-            Pesticide & Insecticide Sellers
-          </h2>
-        </div>
-        <div class="dealer-grid">
-          <div class="dealer-card" data-name="M/S Gurukirpa Agro Centre" data-location="ludhiana" data-category="pesticide">
-            <h3 class="dealer-name">M/S Gurukirpa Agro Centre</h3>
-            <div class="dealer-details">
-              <div class="dealer-info">
-                <i class="fas fa-map-marker-alt location-icon"></i>
-                <span class="address">Kohara, Sahnewal Road, Village Jandiale, Ludhiana</span>
-              </div>
-              <div class="dealer-services">
-                <i class="fas fa-leaf service-icon"></i>
-                <span>Pesticides, Insecticides, Fertilizers</span>
-              </div>
-            </div>
-            <div class="dealer-actions">
-              <a href="tel:+919XXXXXXX45" class="contact-btn primary">
-                <i class="fas fa-phone"></i>
-                Call Now
-              </a>
-              <button class="contact-btn secondary" onclick="showDealerDetails('gurukirpa')">
-                <i class="fas fa-info-circle"></i>
-                Details
-              </button>
-            </div>
-          </div>
-          <div class="dealer-card" data-name="M/S Hicon Pest Control" data-location="ludhiana" data-category="pesticide">
-            <h3 class="dealer-name">M/S Hicon Pest Control</h3>
-            <div class="dealer-details">
-              <div class="dealer-info">
-                <i class="fas fa-map-marker-alt location-icon"></i>
-                <span class="address">SCO 4, 2nd Floor, New Shopping Centre, Ghumar Mandi, Ludhiana</span>
-              </div>
-              <div class="dealer-services">
-                <i class="fas fa-shield-alt service-icon"></i>
-                <span>Pest Control Solutions, Spraying Equipment</span>
-              </div>
-            </div>
-            <div class="dealer-actions">
-              <a href="tel:+919XXXXXXX00" class="contact-btn primary">
-                <i class="fas fa-phone"></i>
-                Call Now
-              </a>
-              <button class="contact-btn secondary" onclick="showDealerDetails('hicon')">
-                <i class="fas fa-info-circle"></i>
-                Details
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Tractor Leasing & Dealers -->
-      <section class="section" id="tractor-dealers" data-category="tractor">
-        <div class="section-header">
-          <h2 class="section-title">
-            <span class="section-icon">🚜</span>
-            Tractor Leasing & Dealers
-          </h2>
-        </div>
-        <div class="dealer-grid">
-          <div class="dealer-card" data-name="Singla Tractors" data-location="fazilka" data-category="tractor">
-            <h3 class="dealer-name">Singla Tractors</h3>
-            <div class="dealer-details">
-              <div class="dealer-info">
-                <i class="fas fa-map-marker-alt location-icon"></i>
-                <span class="address">Malout Road, Near 132 KVA Sub Station, Abohar, Fazilka</span>
-              </div>
-              <div class="dealer-services">
-                <i class="fas fa-tractor service-icon"></i>
-                <span>Tractor Sales, Leasing, Maintenance</span>
-              </div>
-            </div>
-            <div class="dealer-actions">
-              <a href="https://maps.google.com/?q=Malout+Road+Abohar+Fazilka" target="_blank" class="contact-btn primary">
-                <i class="fas fa-map-marker-alt"></i>
-                Get Directions
-              </a>
-              <button class="contact-btn secondary" onclick="showDealerDetails('singla')">
-                <i class="fas fa-info-circle"></i>
-                Details
-              </button>
-            </div>
-          </div>
-          <div class="dealer-card" data-name="GURKIRPA AUTOS" data-location="sangrur" data-category="tractor">
-            <h3 class="dealer-name">GURKIRPA AUTOS</h3>
-            <div class="dealer-details">
-              <div class="dealer-info">
-                <i class="fas fa-map-marker-alt location-icon"></i>
-                <span class="address">M.K. Bypass Road, Dhuri, Sangrur</span>
-              </div>
-              <div class="dealer-services">
-                <i class="fas fa-tools service-icon"></i>
-                <span>Auto Parts, Tractor Accessories</span>
-              </div>
-            </div>
-            <div class="dealer-actions">
-              <a href="https://maps.google.com/?q=M.K.+Bypass+Road+Dhuri+Sangrur" target="_blank" class="contact-btn primary">
-                <i class="fas fa-map-marker-alt"></i>
-                Get Directions
-              </a>
-              <button class="contact-btn secondary" onclick="showDealerDetails('gurkirpa')">
-                <i class="fas fa-info-circle"></i>
-                Details
-              </button>
-            </div>
-          </div>
-          <div class="dealer-card" data-name="Majha Agro Traders" data-location="amritsar" data-category="tractor">
-            <h3 class="dealer-name">Majha Agro Traders</h3>
-            <div class="dealer-details">
-              <div class="dealer-info">
-                <i class="fas fa-map-marker-alt location-icon"></i>
-                <span class="address">Ground Floor, Ajnala, Amritsar Road, Bhakha Hari Singh, Amritsar - 143102</span>
-              </div>
-              <div class="dealer-services">
-                <i class="fas fa-handshake service-icon"></i>
-                <span>Agricultural Trading, Equipment Supply</span>
-              </div>
-            </div>
-            <div class="dealer-actions">
-              <a href="tel:+919855562888" class="contact-btn primary">
-                <i class="fas fa-phone"></i>
-                Call Now
-              </a>
-              <button class="contact-btn secondary" onclick="showDealerDetails('majha')">
-                <i class="fas fa-info-circle"></i>
-                Details
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Harvester Leasing & Dealers -->
-      <section class="section" id="harvester-dealers" data-category="harvester">
-        <div class="section-header">
-          <h2 class="section-title">
-            <span class="section-icon">🌾</span>
-            Harvester Leasing & Dealers
-          </h2>
-        </div>
-        <div class="dealer-grid">
-          <div class="dealer-card" data-name="Sonalika Samrat Combine Harvester" data-location="ludhiana" data-category="harvester">
-            <h3 class="dealer-name">Sonalika Samrat Combine Harvester</h3>
-            <div class="dealer-details">
-              <div class="dealer-info">
-                <i class="fas fa-map-marker-alt location-icon"></i>
-                <span class="address">Available through Sonalika dealers across Punjab</span>
-              </div>
-              <div class="dealer-services">
-                <i class="fas fa-cut service-icon"></i>
-                <span>Combine Harvesters, Seasonal Leasing</span>
-              </div>
-            </div>
-            <div class="dealer-actions">
-              <a href="tel:+919587886664" class="contact-btn primary">
-                <i class="fas fa-phone"></i>
-                Call Now
-              </a>
-              <button class="contact-btn secondary" onclick="showDealerDetails('sonalika')">
-                <i class="fas fa-info-circle"></i>
-                Details
-              </button>
-            </div>
-          </div>
-          <div class="dealer-card" data-name="Kartar Agro Industries Pvt. Ltd." data-location="ludhiana" data-category="harvester">
-            <h3 class="dealer-name">Kartar Agro Industries Pvt. Ltd.</h3>
-            <div class="dealer-details">
-              <div class="dealer-info">
-                <i class="fas fa-map-marker-alt location-icon"></i>
-                <span class="address">Industrial Area, Ludhiana</span>
-              </div>
-              <div class="dealer-services">
-                <i class="fas fa-industry service-icon"></i>
-                <span>Professional Harvesting Equipment & Services</span>
-              </div>
-            </div>
-            <div class="dealer-actions">
-              <a href="https://maps.google.com/?q=Kartar+Agro+Industries+Ludhiana" target="_blank" class="contact-btn primary">
-                <i class="fas fa-map-marker-alt"></i>
-                Get Directions
-              </a>
-              <button class="contact-btn secondary" onclick="showDealerDetails('kartar')">
-                <i class="fas fa-info-circle"></i>
-                Details
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Other Agricultural Equipment Dealers -->
-      <section class="section" id="equipment-dealers" data-category="equipment">
-        <div class="section-header">
-          <h2 class="section-title">
-            <span class="section-icon">⚙️</span>
-            Other Agricultural Equipment Dealers
-          </h2>
-        </div>
-        <div class="dealer-grid">
-          <div class="dealer-card" data-name="Bhajan Singh & Bros" data-location="ludhiana" data-category="equipment">
-            <h3 class="dealer-name">Bhajan Singh & Bros</h3>
-            <div class="dealer-details">
-              <div class="dealer-info">
-                <i class="fas fa-map-marker-alt location-icon"></i>
-                <span class="address">1913/36, Bhagwan Chowk, Janta Nagar, Gill Road, Ludhiana - 141003</span>
-              </div>
-              <div class="dealer-services">
-                <i class="fas fa-wrench service-icon"></i>
-                <span>Agricultural Tools, Spare Parts</span>
-              </div>
-            </div>
-            <div class="dealer-actions">
-              <a href="tel:+919884395093" class="contact-btn primary">
-                <i class="fas fa-phone"></i>
-                Call Now
-              </a>
-              <button class="contact-btn secondary" onclick="showDealerDetails('bhajan')">
-                <i class="fas fa-info-circle"></i>
-                Details
-              </button>
-            </div>
-          </div>
-          <div class="dealer-card" data-name="GPN Machine Tools" data-location="ludhiana" data-category="equipment">
-            <h3 class="dealer-name">GPN Machine Tools</h3>
-            <div class="dealer-details">
-              <div class="dealer-info">
-                <i class="fas fa-map-marker-alt location-icon"></i>
-                <span class="address">2436/2, Gali No-16, Dashmesh Nagar, Gill Road, Ludhiana - 141003</span>
-              </div>
-              <div class="dealer-services">
-                <i class="fas fa-cogs service-icon"></i>
-                <span>Machine Tools, Equipment Repair</span>
-              </div>
-            </div>
-            <div class="dealer-actions">
-              <a href="https://maps.google.com/?q=GPN+Machine+Tools+Ludhiana" target="_blank" class="contact-btn primary">
-                <i class="fas fa-map-marker-alt"></i>
-                Get Directions
-              </a>
-              <button class="contact-btn secondary" onclick="showDealerDetails('gpn')">
-                <i class="fas fa-info-circle"></i>
-                Details
-              </button>
-            </div>
-          </div>
-          <div class="dealer-card" data-name="JRS Farmparts" data-location="ludhiana" data-category="equipment">
-            <h3 class="dealer-name">JRS Farmparts</h3>
-            <div class="dealer-details">
-              <div class="dealer-info">
-                <i class="fas fa-map-marker-alt location-icon"></i>
-                <span class="address">C-87, Phase 5, Focal Point, Ludhiana - 141010</span>
-              </div>
-              <div class="dealer-services">
-                <i class="fas fa-puzzle-piece service-icon"></i>
-                <span>Farm Parts, Replacement Components</span>
-              </div>
-            </div>
-            <div class="dealer-actions">
-              <a href="tel:+919779701222" class="contact-btn primary">
-                <i class="fas fa-phone"></i>
-                Call Now
-              </a>
-              <button class="contact-btn secondary" onclick="showDealerDetails('jrs')">
-                <i class="fas fa-info-circle"></i>
-                Details
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-      
-      <div class="no-results" id="noResults" style="display: none;">
-        <div class="no-results-content">
-          <i class="fas fa-search"></i>
-          <h3>No dealers found</h3>
-          <p>Try adjusting your search criteria or filters</p>
-          <button class="reset-filters-btn" onclick="resetAllFilters()">
-            <i class="fas fa-undo"></i>
-            Reset Filters
+          <button class="btn btn-secondary" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i>
+            Logout
           </button>
         </div>
       </div>
-    </main>
-    
-    <!-- Dealer Details Modal -->
-    <div class="modal" id="dealerModal">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h3 id="modalDealerName">Dealer Details</h3>
-          <button class="modal-close" onclick="closeDealerModal()">
-            <i class="fas fa-times"></i>
+    </nav>
+
+    <div class="container">
+      <div class="dashboard-header">
+        <h1><i class="fas fa-tools"></i> Equipment Directory Dashboard</h1>
+        <p>Your comprehensive guide to agricultural equipment dealers, suppliers, and service providers across Punjab</p>
+      </div>
+
+      <!-- Statistics Overview -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <i class="fas fa-store stat-icon" style="color: var(--primary-color);"></i>
+          <div class="stat-number">50+</div>
+          <div class="stat-label">Verified Dealers</div>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-map-marker-alt stat-icon" style="color: var(--secondary-color);"></i>
+          <div class="stat-number">15+</div>
+          <div class="stat-label">Cities Covered</div>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-tools stat-icon" style="color: var(--accent-color);"></i>
+          <div class="stat-number">200+</div>
+          <div class="stat-label">Equipment Types</div>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-star stat-icon" style="color: var(--warning-color);"></i>
+          <div class="stat-number">4.8/5</div>
+          <div class="stat-label">Average Rating</div>
+        </div>
+      </div>
+
+      <!-- Main Features -->
+      <div class="features-section">
+        <h2 class="section-title">🛠️ Equipment Directory Features</h2>
+        <div class="features-grid">
+          <a href="#pesticide-dealers" class="feature-card" onclick="showPesticideDealers()">
+            <i class="fas fa-bug feature-icon" style="color: var(--primary-color);"></i>
+            <h3 class="feature-title">Pesticide & Insecticide Dealers</h3>
+            <p class="feature-description">Find verified dealers for crop protection chemicals and spraying equipment</p>
+            <span class="feature-badge">Verified</span>
+          </a>
+
+          <a href="#tractor-dealers" class="feature-card" onclick="showTractorDealers()">
+            <i class="fas fa-tractor feature-icon" style="color: var(--secondary-color);"></i>
+            <h3 class="feature-title">Tractor Dealers & Leasing</h3>
+            <p class="feature-description">Connect with tractor dealers for sales, leasing, and maintenance services</p>
+            <span class="feature-badge">Sales & Lease</span>
+          </a>
+
+          <a href="#harvester-dealers" class="feature-card" onclick="showHarvesterDealers()">
+            <i class="fas fa-cut feature-icon" style="color: var(--accent-color);"></i>
+            <h3 class="feature-title">Harvester Equipment</h3>
+            <p class="feature-description">Access combine harvesters and seasonal equipment rental services</p>
+            <span class="feature-badge">Seasonal</span>
+          </a>
+
+          <a href="#equipment-dealers" class="feature-card" onclick="showEquipmentDealers()">
+            <i class="fas fa-cogs feature-icon" style="color: var(--warning-color);"></i>
+            <h3 class="feature-title">Agricultural Tools & Parts</h3>
+            <p class="feature-description">Browse comprehensive inventory of farming tools and spare parts</p>
+            <span class="feature-badge">Complete Range</span>
+          </a>
+
+          <a href="#service-centers" class="feature-card" onclick="showServiceCenters()">
+            <i class="fas fa-wrench feature-icon" style="color: var(--success-color);"></i>
+            <h3 class="feature-title">Service & Repair Centers</h3>
+            <p class="feature-description">Locate authorized service centers for equipment maintenance and repairs</p>
+            <span class="feature-badge">Authorized</span>
+          </a>
+
+          <a href="#financing-options" class="feature-card" onclick="showFinancingOptions()">
+            <i class="fas fa-credit-card feature-icon" style="color: var(--primary-color);"></i>
+            <h3 class="feature-title">Equipment Financing</h3>
+            <p class="feature-description">Explore financing options and loan schemes for agricultural equipment</p>
+            <span class="feature-badge">Easy EMI</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <h2 class="section-title">⚡ Quick Actions</h2>
+        <div class="actions-grid">
+          <button class="action-btn" onclick="searchDealers()">
+            <i class="fas fa-search"></i>
+            Search Dealers
+          </button>
+          <button class="action-btn" onclick="filterByLocation()">
+            <i class="fas fa-map-marker-alt"></i>
+            Filter by Location
+          </button>
+          <button class="action-btn" onclick="compareDealer()">
+            <i class="fas fa-balance-scale"></i>
+            Compare Dealers
+          </button>
+          <button class="action-btn" onclick="contactSupport()">
+            <i class="fas fa-headset"></i>
+            Get Support
           </button>
         </div>
-        <div class="modal-body" id="modalBody">
-          <!-- Content will be populated by JavaScript -->
+      </div>
+
+      <!-- Directory Insights -->
+      <div class="directory-insights">
+        <h2 class="section-title">📊 Directory Insights</h2>
+        <div class="insights-grid">
+          <div class="insight-card">
+            <div class="insight-value">Ludhiana</div>
+            <div class="insight-label">Most Dealers</div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-value">24/7</div>
+            <div class="insight-label">Support Available</div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-value">100%</div>
+            <div class="insight-label">Verified Listings</div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-value">₹5L+</div>
+            <div class="insight-label">Equipment Range</div>
+          </div>
         </div>
+      </div>
+
+      <div class="footer-info">
+        <p>🛠️ Connecting farmers with trusted agricultural equipment suppliers across Punjab</p>
       </div>
     </div>
-
-    <!-- Footer -->
       <style>
     .site-footer {background: linear-gradient(135deg,#2e7d32,#66bb6a); color:#fff; margin-top:auto; padding: 2rem 1.25rem;}
     .site-footer .footer-inner {max-width:1200px;margin:0 auto; display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:1.5rem; align-items:flex-start;}
@@ -459,7 +603,83 @@
       <div class="footer-bottom">© 2025 AgriTech • Made for farmers</div>
     </footer>
 
-    <script src="shopkeeper.js"></script>
     <script src="theme.js"></script>
+    <script>
+      // Initialize dashboard
+      document.addEventListener('DOMContentLoaded', function() {
+        loadUserInfo();
+      });
+
+      // Load user information
+      function loadUserInfo() {
+        const userEmail = localStorage.getItem('userEmail');
+        const userName = localStorage.getItem('userName');
+        
+        if (userName) {
+          document.getElementById('user-name').textContent = userName.split(' ')[0];
+        } else if (userEmail) {
+          const name = userEmail.split('@')[0];
+          document.getElementById('user-name').textContent = name.charAt(0).toUpperCase() + name.slice(1);
+        }
+      }
+
+      // Feature functions
+      function showPesticideDealers() {
+        alert('Pesticide Dealers: Browse verified dealers for crop protection chemicals and spraying equipment!');
+      }
+
+      function showTractorDealers() {
+        alert('Tractor Dealers: Connect with dealers for tractor sales, leasing, and maintenance services!');
+      }
+
+      function showHarvesterDealers() {
+        alert('Harvester Equipment: Access combine harvesters and seasonal equipment rentals!');
+      }
+
+      function showEquipmentDealers() {
+        alert('Agricultural Tools: Browse comprehensive inventory of farming tools and spare parts!');
+      }
+
+      function showServiceCenters() {
+        alert('Service Centers: Locate authorized service centers for equipment maintenance!');
+      }
+
+      function showFinancingOptions() {
+        alert('Equipment Financing: Explore financing options and loan schemes for agricultural equipment!');
+      }
+
+      // Quick action functions
+      function searchDealers() {
+        alert('Search Dealers: Find equipment dealers by name, location, or services offered!');
+      }
+
+      function filterByLocation() {
+        alert('Filter by Location: Browse dealers in specific cities and regions across Punjab!');
+      }
+
+      function compareDealer() {
+        alert('Compare Dealers: Compare prices, services, and ratings of different dealers!');
+      }
+
+      function contactSupport() {
+        alert('Support: For assistance, email support@agritech.com or call +91-XXXX-XXXX');
+      }
+
+      // Logout function
+      function logout() {
+        if (confirm('Are you sure you want to logout?')) {
+          localStorage.clear();
+          window.location.href = 'login.html';
+        }
+      }
+
+      // Add some interactive elements
+      document.querySelectorAll('.stat-card').forEach(card => {
+        card.addEventListener('click', function() {
+          const label = this.querySelector('.stat-label').textContent;
+          alert(`${label} details would be shown here in a full implementation.`);
+        });
+      });
+    </script>
   </body>
 </html>

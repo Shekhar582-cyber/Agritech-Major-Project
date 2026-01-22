@@ -9,7 +9,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="main.css">
     <link rel="stylesheet" href="theme.css">
     <style>
         :root {
@@ -61,6 +60,11 @@
             padding: 0 2rem;
         }
 
+        .brand {
+            display: flex;
+            align-items: center;
+        }
+
         .logo {
             font-size: 1.5rem;
             font-weight: 700;
@@ -69,6 +73,27 @@
             display: flex;
             align-items: center;
             gap: 0.5rem;
+        }
+
+        .dashboard-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: white;
+            margin-left: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            animation: pulse 2s infinite;
+            background: linear-gradient(135deg, #2196f3, #1976d2);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+            50% { box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+            100% { box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
         }
 
         .nav-buttons {
@@ -98,16 +123,6 @@
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-        }
-
-        .btn-primary {
-            background: var(--primary-color);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: var(--primary-dark);
-            transform: translateY(-2px);
         }
 
         .btn-secondary {
@@ -365,6 +380,12 @@
             .navbar-content {
                 padding: 0 1rem;
             }
+
+            .dashboard-badge {
+                font-size: 0.8rem;
+                padding: 0.4rem 0.8rem;
+                margin-left: 0.5rem;
+            }
         }
     </style>
 </head>
@@ -376,6 +397,9 @@
                     <i class="fas fa-shopping-cart"></i>
                     Buyer Dashboard
                 </a>
+                <span class="dashboard-badge">
+                    <i class="fas fa-shopping-cart"></i> Active: Buyer Dashboard
+                </span>
             </div>
             <div class="nav-buttons">
                 <div class="user-info">
@@ -428,7 +452,7 @@
         <div class="features-section">
             <h2 class="section-title">🎯 Buyer Features</h2>
             <div class="features-grid">
-                <a href="farmer.html" class="feature-card">
+                <a href="Forum/forum.html" class="feature-card">
                     <i class="fas fa-handshake feature-icon" style="color: var(--primary-color);"></i>
                     <h3 class="feature-title">Connect with Farmers</h3>
                     <p class="feature-description">Build direct relationships with verified farmers for consistent supply and better pricing</p>
@@ -524,7 +548,7 @@
     </div>
 
     <script src="theme.js"></script>
-    <script src="role-utils.js"></script>
+    <script src="role-navigation.js"></script>
     <script>
         // Initialize dashboard
         document.addEventListener('DOMContentLoaded', function() {
@@ -535,21 +559,24 @@
         // Load user information
         function loadUserInfo() {
             const userEmail = localStorage.getItem('userEmail');
-            if (userEmail) {
-                const userName = userEmail.split('@')[0];
-                document.getElementById('user-name').textContent = userName.charAt(0).toUpperCase() + userName.slice(1);
+            const userName = localStorage.getItem('userName');
+            
+            if (userName) {
+                document.getElementById('user-name').textContent = userName.split(' ')[0];
+            } else if (userEmail) {
+                const name = userEmail.split('@')[0];
+                document.getElementById('user-name').textContent = name.charAt(0).toUpperCase() + name.slice(1);
             }
         }
 
         // Load market data (simulated)
         function loadMarketData() {
-            // This would typically fetch real market data
             console.log('Loading market data...');
         }
 
         // Quick action functions
         function searchFarmers() {
-            window.location.href = 'farmer.html';
+            window.location.href = 'Forum/forum.html';
         }
 
         function viewOrders() {

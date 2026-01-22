@@ -3,20 +3,133 @@ let requests = [];
 let bookings = [];
 
 // DOM elements
-const tabButtons = document.querySelectorAll(".tab-button");
-const sections = document.querySelectorAll(".section");
-const productForm = document.getElementById("product-form");
-const buyForm = document.getElementById("buy-form");
-const tractorForm = document.getElementById("tractor-form");
-const productDisplay = document.getElementById("product-display");
-const buyRequestDisplay = document.getElementById("buy-request-display");
-const bookingDisplay = document.getElementById("booking-display");
-const productCount = document.getElementById("product-count");
-const requestCount = document.getElementById("request-count");
-const bookingCount = document.getElementById("booking-count");
+let tabButtons, sections, productForm, buyForm, tractorForm;
+let productDisplay, buyRequestDisplay, bookingDisplay;
+let productCount, requestCount, bookingCount;
+
+// Initialize DOM elements when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize DOM elements
+    tabButtons = document.querySelectorAll(".tab-button");
+    sections = document.querySelectorAll(".section");
+    productForm = document.getElementById("product-form");
+    buyForm = document.getElementById("buy-form");
+    tractorForm = document.getElementById("tractor-form");
+    productDisplay = document.getElementById("product-display");
+    buyRequestDisplay = document.getElementById("buy-request-display");
+    bookingDisplay = document.getElementById("booking-display");
+    productCount = document.getElementById("product-count");
+    requestCount = document.getElementById("request-count");
+    bookingCount = document.getElementById("booking-count");
+    
+    // Update user info display
+    updateUserInfo();
+    
+    // Initialize the page
+    initializePage();
+});
+
+function updateUserInfo() {
+    const userName = localStorage.getItem('userName') || localStorage.getItem('userEmail') || 'Farmer';
+    const userRole = localStorage.getItem('userRole') || 'farmer';
+    
+    // Update header if there's a user info section
+    const headerTitle = document.querySelector('header h1');
+    if (headerTitle) {
+        headerTitle.innerHTML = `<i class="fas fa-seedling"></i> Welcome, ${userName.split(' ')[0]}!`;
+    }
+    
+    console.log(`Farmer dashboard loaded for: ${userName} (${userRole})`);
+}
+
+function initializePage() {
+    // Load data from localStorage
+    loadStoredData();
+    
+    // Render initial content
+    renderProducts();
+    renderRequests();
+    renderBookings();
+    
+    // Update counters
+    updateProductCount();
+    updateRequestCount();
+    updateBookingCount();
+    
+    // Handle hash navigation
+    handleHashNavigation();
+    
+    // Set up event listeners
+    setupEventListeners();
+}
+
+function loadStoredData() {
+    // Load products from localStorage
+    const storedProducts = localStorage.getItem('farmerProducts');
+    if (storedProducts) {
+        try {
+            products = JSON.parse(storedProducts);
+        } catch (e) {
+            console.error('Error loading products:', e);
+            products = [];
+        }
+    }
+    
+    // Load requests from localStorage
+    const storedRequests = localStorage.getItem('farmerRequests');
+    if (storedRequests) {
+        try {
+            requests = JSON.parse(storedRequests);
+        } catch (e) {
+            console.error('Error loading requests:', e);
+            requests = [];
+        }
+    }
+    
+    // Load bookings from localStorage
+    const storedBookings = localStorage.getItem('farmerBookings');
+    if (storedBookings) {
+        try {
+            bookings = JSON.parse(storedBookings);
+        } catch (e) {
+            console.error('Error loading bookings:', e);
+            bookings = [];
+        }
+    }
+}
+
+function setupEventListeners() {
+    // Tab switching
+    if (tabButtons) {
+        tabButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                const sectionId = button.dataset.section;
+                switchToTab(sectionId);
+            });
+        });
+    }
+    
+    // Form submissions
+    if (productForm) {
+        productForm.addEventListener("submit", handleProductSubmission);
+    }
+    
+    if (buyForm) {
+        buyForm.addEventListener("submit", handleBuyRequestSubmission);
+    }
+    
+    if (tractorForm) {
+        tractorForm.addEventListener("submit", handleTractorBooking);
+    }
+    
+    // Hash navigation
+    window.addEventListener('hashchange', handleHashNavigation);
+}
 
 // Tab switching functionality
 function switchToTab(sectionId) {
+  if (!tabButtons || !sections) return;
+  
   tabButtons.forEach((btn) => btn.classList.remove("active"));
   sections.forEach((section) => section.classList.remove("active"));
   
@@ -35,14 +148,6 @@ tabButtons.forEach((button) => {
     switchToTab(sectionId);
   });
 });
-
-// Handle hash navigation (e.g., farmer.html#tractor)
-function handleHashNavigation() {
-  const hash = window.location.hash.substring(1); // Remove the #
-  if (hash && ['sell', 'buy', 'tractor'].includes(hash)) {
-    switchToTab(hash);
-  }
-}
 
 // Check for hash on page load
 document.addEventListener('DOMContentLoaded', handleHashNavigation);
@@ -72,15 +177,19 @@ function showSuccessMessage(container, message) {
 }
 
 function updateProductCount() {
-  productCount.textContent = `${products.length} Product${
-    products.length !== 1 ? "s" : ""
-  }`;
+  if (productCount) {
+    productCount.textContent = `${products.length} Product${
+      products.length !== 1 ? "s" : ""
+    }`;
+  }
 }
 
 function updateRequestCount() {
-  requestCount.textContent = `${requests.length} Request${
-    requests.length !== 1 ? "s" : ""
-  }`;
+  if (requestCount) {
+    requestCount.textContent = `${requests.length} Request${
+      requests.length !== 1 ? "s" : ""
+    }`;
+  }
 }
 
 function createProductItem(product, index) {

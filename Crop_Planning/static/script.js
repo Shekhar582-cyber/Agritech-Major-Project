@@ -9,10 +9,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const guideFertilizer = document.getElementById("guide-fertilizer");
   const guideIdealRainfall = document.getElementById("guide-ideal-rainfall");
   const guidePostHarvest = document.getElementById("guide-post-harvest");
+  const submitBtn = document.getElementById("submit-btn");
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
+    // Collect form data
     const formData = new FormData(form);
     const data = {};
     formData.forEach((value, key) => {
@@ -20,135 +22,47 @@ document.addEventListener("DOMContentLoaded", () => {
       data[key] = el.type === "number" ? parseFloat(value) : value;
     });
 
-    // Show loading message
+    // Show loading state
     displayLoading();
 
-    // Generate a prompt for the Gemini API
-    const prompt = `Act as an expert agricultural AI. Based on the following farm conditions, recommend the best crop and provide a detailed farming guide.
-        - Soil pH: ${data.pH}
-        - Temperature: ${data.Temperature}°C
-        - Rainfall: ${data.Rainfall} mm
-        - Soil Type: ${data.Soil_Type}
-        - Season: ${data.Season}
-        - Market Demand: ${data.Market_Demand}
-        - Fertilizer Used: ${data.Fertilizer_Used}
-        - Pest Issue: ${data.Pest_Issue}
-        - Irrigation Method: ${data.Irrigation_Method}
-
-        Provide the response in a JSON format with the following schema. Use natural language and markdown formatting (like **bold** or lists) where appropriate for readability.
-        
-        {
-          "crop": "Recommended Crop Name",
-          "guide": {
-            "title": "Farming Guide for [Crop Name]",
-            "timeline": "Detailed timeline (e.g., planting season, harvest time).",
-            "how_to_plant": "Step-by-step instructions on how to plant the crop.",
-            "fertilizer": "A plan for fertilizer application.",
-            "ideal_rainfall": "The ideal rainfall amount and schedule.",
-            "post_harvest": "Instructions for post-harvest care and storage."
-          }
-        }
-        `;
-
     try {
-      // Make the API call to Gemini
-      const result = await generateContentWithRetry(prompt);
+      // Call the backend API
+      const response = await fetch('/predict', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+      });
 
-      // Check for valid response structure
-      if (result && result.crop && result.guide) {
-        displayResultAndGuide(result.crop, result.guide);
+      const result = await response.json();
+
+      if (response.ok && result.success) {
+        displayResultAndGuide(result);
       } else {
-        displayError(
-          "Failed to get a valid response from the AI. Please try again."
-        );
+        displayError(result.error || 'Failed to get crop recommendation. Please try again.');
       }
     } catch (error) {
-      console.error("Error calling Gemini API:", error);
-      displayError(
-        "Could not connect to the AI service. Please check your network connection."
-      );
+      console.error("Error calling crop planner API:", error);
+      displayError("Could not connect to the crop planner service. Please check your connection and try again.");
     }
   });
-
-  /**
-   * Calls the Gemini API with exponential backoff.
-   * @param {string} prompt The text prompt for the model.
-   * @returns {Promise<object>} The parsed JSON response.
-   */
-  async function generateContentWithRetry(prompt, retries = 3, delay = 1000) {
-    let chatHistory = [{ role: "user", parts: [{ text: prompt }] }];
-    const payload = {
-      contents: chatHistory,
-      generationConfig: {
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: "OBJECT",
-          properties: {
-            crop: { type: "STRING" },
-            guide: {
-              type: "OBJECT",
-              properties: {
-                title: { type: "STRING" },
-                timeline: { type: "STRING" },
-                how_to_plant: { type: "STRING" },
-                fertilizer: { type: "STRING" },
-                ideal_rainfall: { type: "STRING" },
-                post_harvest: { type: "STRING" },
-              },
-            },
-          },
-        },
-      },
-    };
-
-    const apiKey = "";
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
-
-    for (let i = 0; i < retries; i++) {
-      try {
-        const response = await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-
-        if (response.status === 429 && i < retries - 1) {
-          await new Promise((res) => setTimeout(res, delay));
-          delay *= 2; // Exponential backoff
-          continue;
-        }
-
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(`API error: ${JSON.stringify(errorData)}`);
-        }
-
-        const result = await response.json();
-        const jsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!jsonText) {
-          throw new Error("Invalid response format from API.");
-        }
-
-        return JSON.parse(jsonText);
-      } catch (error) {
-        if (i === retries - 1) {
-          console.error(
-            "Failed to generate content after multiple retries:",
-            error
-          );
-          throw error;
-        }
-      }
-    }
-  }
 
   /**
    * Displays a loading message in the result container.
    */
   function displayLoading() {
     resultContainer.classList.remove("hidden");
-    resultText.textContent = "Curating your personalized crop guide...";
+    resultText.innerHTML = `
+      <div class="loading-container">
+        <div class="loading-spinner"></div>
+        <span>🌱 Analyzing your farm conditions with AI...</span>
+      </div>
+    `;
     guideContainer.classList.add("hidden");
+    
+    submitBtn.innerHTML = '<span class="loading-dots"></span> Analyzing Your Farm...';
+    submitBtn.disabled = true;
   }
 
   /**
@@ -157,12 +71,21 @@ document.addEventListener("DOMContentLoaded", () => {
    */
   function displayError(message) {
     resultContainer.classList.remove("hidden");
-    resultText.textContent = message;
+    resultText.innerHTML = `
+      <div class="error-container">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>${message}</span>
+      </div>
+    `;
     guideContainer.classList.add("hidden");
+    
+    // Reset submit button
+    submitBtn.innerHTML = 'Get Full Farming Plan';
+    submitBtn.disabled = false;
   }
 
   /**
-   * Simple function to convert basic markdown (like **bold**) to HTML.
+   * Simple function to convert basic markdown and newlines to HTML.
    * @param {string} text The text to format.
    * @returns {string} The formatted HTML string.
    */
@@ -170,28 +93,102 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!text) return "";
     let formattedText = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
     formattedText = formattedText.replace(/\n/g, "<br>");
+    // Convert numbered lists
+    formattedText = formattedText.replace(/(\d+\.\s)/g, "<br>$1");
+    // Convert bullet points
+    formattedText = formattedText.replace(/(-\s)/g, "<br>• ");
     return formattedText;
   }
 
   /**
    * Populates the result and guide sections with the API response.
-   * @param {string} cropName The recommended crop name.
-   * @param {object} guide The guide object from the API response.
+   * @param {object} result The complete API response.
    */
-  function displayResultAndGuide(cropName, guide) {
+  function displayResultAndGuide(result) {
     resultContainer.classList.remove("hidden");
-    resultText.textContent = cropName;
+    
+    // Display crop recommendation with confidence
+    const confidenceBadge = result.confidence ? 
+      `<span class="confidence-badge confidence-${result.confidence.toLowerCase()}">${result.confidence} Confidence</span>` : '';
+    
+    const fallbackNotice = result.fallback ? 
+      '<div class="fallback-notice">🤖 Using intelligent agricultural database (Gemini AI unavailable)</div>' : 
+      '<div class="ai-notice">🧠 Powered by Gemini AI</div>';
+    
+    resultText.innerHTML = `
+      <div class="crop-result">
+        <span class="crop-name">${result.crop}</span>
+        ${confidenceBadge}
+        ${fallbackNotice}
+      </div>
+    `;
 
-    guideTitle.textContent = guide.title;
+    // Display guide information
+    const guide = result.guide || {};
+    guideTitle.textContent = guide.title || `Complete Growing Guide for ${result.crop}`;
 
-    // Use the new formatting function and .innerHTML
-    guideTimeline.innerHTML = formatAIResponse(guide.timeline);
-    guideHowToPlant.innerHTML = formatAIResponse(guide.how_to_plant);
-    guideFertilizer.innerHTML = formatAIResponse(guide.fertilizer);
-    guideIdealRainfall.innerHTML = formatAIResponse(guide.ideal_rainfall);
-    guidePostHarvest.innerHTML = formatAIResponse(guide.post_harvest);
+    // Populate guide sections with formatted content
+    guideTimeline.innerHTML = formatAIResponse(guide.timeline || "Timeline information not available");
+    guideHowToPlant.innerHTML = formatAIResponse(guide.how_to_plant || "Planting instructions not available");
+    guideFertilizer.innerHTML = formatAIResponse(guide.fertilizer || "Fertilizer recommendations not available");
+    guideIdealRainfall.innerHTML = formatAIResponse(guide.ideal_rainfall || "Water requirements not available");
+    guidePostHarvest.innerHTML = formatAIResponse(guide.post_harvest || "Post-harvest information not available");
+
+    // Clear any existing additional content
+    const existingAdditional = guideContainer.querySelectorAll('.additional-content');
+    existingAdditional.forEach(el => el.remove());
+
+    // Add additional information if available
+    if (result.additional_tips && result.additional_tips.length > 0) {
+      const tipsDiv = document.createElement('div');
+      tipsDiv.className = 'guide-item additional-tips additional-content';
+      const tipsHtml = result.additional_tips.map(tip => `<li>${tip}</li>`).join('');
+      tipsDiv.innerHTML = `
+        <h4>💡 Additional Tips</h4>
+        <ul>${tipsHtml}</ul>
+      `;
+      guideContainer.appendChild(tipsDiv);
+    }
+
+    if (result.expected_yield && result.expected_yield !== 'N/A') {
+      const yieldDiv = document.createElement('div');
+      yieldDiv.className = 'guide-item yield-info additional-content';
+      yieldDiv.innerHTML = `
+        <h4>📊 Expected Yield</h4>
+        <p>${result.expected_yield}</p>
+      `;
+      guideContainer.appendChild(yieldDiv);
+    }
+
+    if (result.market_price && result.market_price !== 'N/A') {
+      const marketDiv = document.createElement('div');
+      marketDiv.className = 'guide-item market-info additional-content';
+      marketDiv.innerHTML = `
+        <h4>💰 Market Information</h4>
+        <p>${result.market_price}</p>
+      `;
+      guideContainer.appendChild(marketDiv);
+    }
+
+    // Add note if using fallback
+    if (result.note) {
+      const noteDiv = document.createElement('div');
+      noteDiv.className = 'guide-item api-note additional-content';
+      noteDiv.innerHTML = `
+        <h4>ℹ️ Note</h4>
+        <p>${result.note}</p>
+      `;
+      guideContainer.appendChild(noteDiv);
+    }
 
     guideContainer.classList.remove("hidden");
+    
+    // Reset submit button
+    submitBtn.innerHTML = 'Get Full Farming Plan';
+    submitBtn.disabled = false;
+    
+    // Scroll to results
+    resultContainer.scrollIntoView({ behavior: "smooth" });
   }
 });
 

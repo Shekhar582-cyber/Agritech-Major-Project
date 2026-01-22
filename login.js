@@ -1,6 +1,16 @@
 // API Base URL
 const API_URL = 'http://localhost:5001/api/auth';
 
+// Demo accounts for presentation
+const DEMO_ACCOUNTS = {
+	'farmer@demo.com': { password: 'demo123', role: 'farmer', name: 'John Farmer' },
+	'buyer@demo.com': { password: 'demo123', role: 'buyer', name: 'Sarah Buyer' },
+	'equipment@demo.com': { password: 'demo123', role: 'equipment', name: 'Mike Equipment' },
+	'organic@demo.com': { password: 'demo123', role: 'grocery', name: 'Lisa Organic' },
+	'tractor@demo.com': { password: 'demo123', role: 'tractor-owner', name: 'David Tractor' },
+	'demo@agritech.com': { password: 'demo123', role: 'farmer', name: 'Demo User' }
+};
+
 // Add event listeners when DOM is loaded
 document.addEventListener('DOMContentLoaded', function() {
 	// Login form handler
@@ -14,7 +24,40 @@ document.addEventListener('DOMContentLoaded', function() {
 	if (passwordToggle) {
 		passwordToggle.addEventListener('click', togglePassword);
 	}
+	
+	// Add demo account info to login page
+	addDemoAccountInfo();
 });
+
+function addDemoAccountInfo() {
+	const loginContainer = document.querySelector('.login-container') || document.querySelector('.container');
+	if (loginContainer) {
+		const demoInfo = document.createElement('div');
+		demoInfo.innerHTML = `
+			<div style="
+				background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+				border: 1px solid #2196f3;
+				border-radius: 10px;
+				padding: 1rem;
+				margin: 1rem 0;
+				text-align: center;
+			">
+				<h4 style="color: #1976d2; margin: 0 0 0.5rem 0;">🎯 Demo Accounts for Presentation</h4>
+				<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.5rem; font-size: 0.9rem;">
+					<div><strong>Farmer:</strong> farmer@demo.com</div>
+					<div><strong>Buyer:</strong> buyer@demo.com</div>
+					<div><strong>Equipment:</strong> equipment@demo.com</div>
+					<div><strong>Organic:</strong> organic@demo.com</div>
+					<div><strong>Tractor Owner:</strong> tractor@demo.com</div>
+				</div>
+				<div style="margin-top: 0.5rem; color: #1976d2;">
+					<strong>Password for all:</strong> demo123
+				</div>
+			</div>
+		`;
+		loginContainer.insertBefore(demoInfo, loginContainer.firstChild);
+	}
+}
 
 async function handleLogin(event) {
 	event.preventDefault();
@@ -27,6 +70,26 @@ async function handleLogin(event) {
 	submitBtn.disabled = true;
 	submitBtn.textContent = 'Logging in...';
 	
+	// Check demo accounts first
+	if (DEMO_ACCOUNTS[email] && DEMO_ACCOUNTS[email].password === password) {
+		const account = DEMO_ACCOUNTS[email];
+		
+		// Store user data
+		localStorage.setItem('userEmail', email);
+		localStorage.setItem('userRole', account.role);
+		localStorage.setItem('userName', account.name);
+		localStorage.setItem('loginTime', Date.now().toString());
+		localStorage.setItem('accessToken', 'demo-token-' + Date.now());
+		
+		showAuthMessage(`Welcome ${account.name}! Redirecting to ${account.role} dashboard...`, 'success');
+		
+		setTimeout(() => {
+			redirectBasedOnRole(account.role);
+		}, 1500);
+		return;
+	}
+	
+	// Try server authentication
 	try {
 		const response = await fetch(`${API_URL}/login`, {
 			method: 'POST',
@@ -34,7 +97,7 @@ async function handleLogin(event) {
 				'Content-Type': 'application/json',
 			},
 			body: JSON.stringify({ email, password }),
-			credentials: 'include' // Important for cookies
+			credentials: 'include'
 		});
 		
 		const data = await response.json();
@@ -56,6 +119,7 @@ async function handleLogin(event) {
 				if (profileResponse.ok) {
 					const userProfile = await profileResponse.json();
 					localStorage.setItem('userRole', userProfile.role);
+					localStorage.setItem('userName', userProfile.fullname || userProfile.username);
 					
 					console.log('User profile fetched:', userProfile);
 					console.log('User role set to:', userProfile.role);
@@ -85,7 +149,7 @@ async function handleLogin(event) {
 		}
 	} catch (error) {
 		console.error('Login error:', error);
-		showAuthMessage('Connection error. Please check if the server is running.', 'error');
+		showAuthMessage('Server unavailable. Please use demo accounts above for presentation.', 'warning');
 		submitBtn.disabled = false;
 		submitBtn.textContent = 'Login';
 	}
@@ -107,7 +171,7 @@ function togglePassword() {
 // Role-based redirection function
 function redirectBasedOnRole(role) {
 	const rolePages = {
-		'farmer': 'farmer.html',
+		'farmer': 'main.html',  // Changed from farmer.html to main.html
 		'buyer': 'buyer-dashboard.html',
 		'equipment': 'shopkeeper.html',
 		'grocery': 'organic.html',
@@ -116,6 +180,11 @@ function redirectBasedOnRole(role) {
 	
 	const targetPage = rolePages[role] || 'main.html';
 	console.log(`Redirecting user with role "${role}" to ${targetPage}`);
+	
+	// Debug: Show alert to confirm redirection
+	if (role === 'farmer') {
+		console.log('FARMER LOGIN DETECTED - Redirecting to main.html');
+	}
 	
 	// Ensure the redirection happens
 	if (targetPage) {
@@ -149,7 +218,7 @@ function showAuthMessage(message, type = 'info') {
 		color: white;
 		font-weight: 500;
 		z-index: 10000;
-		max-width: 300px;
+		max-width: 350px;
 		box-shadow: 0 4px 12px rgba(0,0,0,0.15);
 		animation: slideIn 0.3s ease-out;
 	`;

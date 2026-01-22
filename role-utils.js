@@ -1,10 +1,11 @@
 // Role-based utility functions for AgriTech
+// THIS SCRIPT SHOULD ONLY RUN ON MAIN.HTML
 
 // Role-based page mapping
 const ROLE_PAGES = {
     'farmer': {
-        dashboard: 'farmer.html',
-        name: 'Farmer Network',
+        dashboard: 'main.html',  // Changed from farmer.html to main.html
+        name: 'Main Dashboard',
         icon: '🚜',
         description: 'Connect with buyers, access farming tools, and get agricultural insights'
     },
@@ -34,6 +35,14 @@ const ROLE_PAGES = {
     }
 };
 
+// SAFETY CHECK - Only run on main.html
+const currentPage = window.location.pathname.split('/').pop();
+if (currentPage !== 'main.html') {
+    console.log('role-utils.js: Not on main.html, exiting...');
+    // Exit immediately if not on main.html
+    return;
+}
+
 // Get current user role
 function getCurrentUserRole() {
     return localStorage.getItem('userRole') || null;
@@ -62,21 +71,39 @@ function redirectToRoleDashboard(role = null) {
 
 // Check if user should be redirected based on current page and role
 function checkRoleBasedAccess() {
-    const currentPage = window.location.pathname.split('/').pop();
-    const userRole = localStorage.getItem('userRole'); // Don't use default fallback here
+    // ONLY run on main.html
+    if (currentPage !== 'main.html') {
+        return;
+    }
     
-    // Only show suggestions if user has a defined role and is on wrong page
-    if (userRole && currentPage === 'main.html') {
-        const expectedPage = getRoleDashboard(userRole);
-        if (expectedPage !== 'main.html') {
-            showRoleSuggestion(userRole);
-        }
+    const userRole = localStorage.getItem('userRole');
+    
+    // Don't show suggestions if no role is set
+    if (!userRole) return;
+    
+    const expectedPage = getRoleDashboard(userRole);
+    
+    // Only show suggestions if user has a specific role dashboard
+    if (expectedPage !== 'main.html') {
+        showRoleSuggestion(userRole);
     }
 }
 
 // Show suggestion to go to role-specific page
 function showRoleSuggestion(role) {
+    // SAFETY CHECK - Only run on main.html
+    if (currentPage !== 'main.html') {
+        return;
+    }
+    
+    // Remove any existing banners first
+    const existingBanner = document.getElementById('role-suggestion-banner');
+    if (existingBanner) {
+        existingBanner.remove();
+    }
+    
     const roleInfo = getRoleInfo(role);
+    if (!roleInfo) return;
     
     // Create suggestion banner
     const banner = document.createElement('div');
@@ -98,7 +125,7 @@ function showRoleSuggestion(role) {
                 <div style="display: flex; align-items: center; gap: 1rem;">
                     <span style="font-size: 1.5rem;">${roleInfo.icon}</span>
                     <div style="text-align: left;">
-                        <strong>Welcome ${roleInfo.name.split(' ')[0]}!</strong>
+                        <strong>Welcome to your ${roleInfo.name}!</strong>
                         <div style="font-size: 0.9rem; opacity: 0.9;">${roleInfo.description}</div>
                     </div>
                 </div>
@@ -129,15 +156,24 @@ function showRoleSuggestion(role) {
     
     // Auto-hide after 10 seconds
     setTimeout(() => {
-        if (document.getElementById('role-suggestion-banner')) {
-            document.getElementById('role-suggestion-banner').remove();
+        const bannerElement = document.getElementById('role-suggestion-banner');
+        if (bannerElement) {
+            bannerElement.remove();
         }
     }, 10000);
 }
 
-// Initialize role-based functionality
+// Initialize role-based functionality - ONLY ON MAIN.HTML
 document.addEventListener('DOMContentLoaded', function() {
-    // Only check role-based access if user has been logged in for a while
+    // FINAL SAFETY CHECK
+    if (currentPage !== 'main.html') {
+        console.log('role-utils.js: Final safety check failed, not on main.html');
+        return;
+    }
+    
+    console.log('role-utils.js: Initializing on main.html');
+    
+    // Only show suggestions if user has been logged in for a while
     // This prevents showing suggestions immediately after login redirects
     const loginTime = localStorage.getItem('loginTime');
     const currentTime = Date.now();
